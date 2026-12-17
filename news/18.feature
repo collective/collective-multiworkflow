@@ -1,1 +1,0 @@
-Add a Plone Aurora app in `aurora/` to develop the Aurora add-on, the frontend core `@plone-collective/multiworkflow` shared by both add-ons, their CI jobs, container image and acceptance tests, and one Storybook with the stories of both add-ons. @ericof

@@ -1,1 +1,0 @@
-Show the first entry of each workflow in the history as the state it starts in, instead of `undefined →` that state. @ericof

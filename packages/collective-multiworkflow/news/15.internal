@@ -1,1 +1,0 @@
-Moved the package to `packages/collective-multiworkflow`, in the repoplone 2.x layout; the `backend` app of the repository installs it from there, and its demo project runs the acceptance tests of the Volto app. Kept mypy clean with mypy 2.5, which reports the decorators of the function adapters on another line. @ericof

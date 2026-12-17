@@ -8,6 +8,26 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0-beta.1 (2026-12-17)
+
+
+### Bugfix
+
+- Show the first entry of each workflow in the history as the state it starts in, instead of `undefined →` that state. @ericof [#18](https://github.com/collective/collective-multiworkflow/issues/18)
+- Name each workflow's state selector after its field label, so screen readers announce which workflow it changes. @ericof [#18](https://github.com/collective/collective-multiworkflow/issues/18)
+
+
+### Internal
+
+- Moved the package to `packages/volto-multiworkflow`, in the repoplone 2.x layout, with its own ESLint configuration and type check, and replaced the Cypress acceptance tests of the Volto app with Playwright tests of the workflow control. @ericof [#15](https://github.com/collective/collective-multiworkflow/issues/15)
+- Publish to npm from GitHub Actions with trusted publishing. @ericof [#16](https://github.com/collective/collective-multiworkflow/issues/16)
+- Use the types and helpers of `@plone-collective/multiworkflow`, the core shared with the Aurora add-on. The add-on keeps exporting them. @ericof [#18](https://github.com/collective/collective-multiworkflow/issues/18)
+
+
+### Tests
+
+- Test against Volto 19.8.3. @ericof [#17](https://github.com/collective/collective-multiworkflow/issues/17)
+
 ## 1.0.0-alpha.2 (2026-09-13)
 
 

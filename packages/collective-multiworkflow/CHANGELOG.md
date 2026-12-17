@@ -9,6 +9,19 @@
 
 <!-- towncrier release notes start -->
 
+## 1.0.0b1 (2026-12-17)
+
+
+### Internal
+
+- Moved the package to `packages/collective-multiworkflow`, in the repoplone 2.x layout; the `backend` app of the repository installs it from there, and its demo project runs the acceptance tests of the Volto app. Kept mypy clean with mypy 2.5, which reports the decorators of the function adapters on another line. @ericof [#15](https://github.com/collective/collective-multiworkflow/issues/15)
+- Publish to PyPI from GitHub Actions with trusted publishing. @ericof [#16](https://github.com/collective/collective-multiworkflow/issues/16)
+
+
+### Tests
+
+- Test against Plone 6.2.4 and 6.1.7. @ericof [#17](https://github.com/collective/collective-multiworkflow/issues/17)
+
 ## 1.0.0a2 (2026-09-13)
 
 

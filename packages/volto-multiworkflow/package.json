@@ -1,6 +1,6 @@
 {
   "name": "@plone-collective/volto-multiworkflow",
-  "version": "1.0.0-alpha.2",
+  "version": "1.0.0-beta.1",
   "description": "Assign additional workflows to content types through behaviors, with full support in plone.restapi and Volto.",
   "main": "src/index.ts",
   "license": "MIT",
@@ -10,7 +10,7 @@
     "plone",
     "react"
   ],
-  "author": "Érico Andrei",
+  "author": "\u00c9rico Andrei",
   "homepage": "https://github.com/collective/collective-multiworkflow#readme",
   "repository": {
     "type": "git",

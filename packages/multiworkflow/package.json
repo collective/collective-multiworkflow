@@ -1,6 +1,6 @@
 {
   "name": "@plone-collective/multiworkflow",
-  "version": "1.0.0-alpha.2",
+  "version": "1.0.0-beta.1",
   "description": "The frontend core of collective.multiworkflow: the types of its REST API payloads, and the helpers that read them, shared by its Volto and Aurora add-ons.",
   "license": "MIT",
   "type": "module",
@@ -11,7 +11,7 @@
     "workflow",
     "plone.restapi"
   ],
-  "author": "Érico Andrei",
+  "author": "\u00c9rico Andrei",
   "homepage": "https://github.com/collective/collective-multiworkflow#readme",
   "repository": {
     "type": "git",
