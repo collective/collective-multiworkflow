@@ -1,0 +1,48 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Guides/Working on this Storybook" />
+
+# Working on this Storybook
+
+Each app of the repository has a Storybook, and this one, the Aurora app's, shows the Volto app's as a **reference**: it lists its stories in the sidebar, and shows each story in a frame loaded from the Volto app's Storybook.
+
+| Storybook | Configuration | Stories | Bundler | React | Development port |
+| --- | --- | --- | --- | --- | --- |
+| The Aurora app's, this one | `aurora/.storybook` | The guides, the Aurora add-on | Vite | 19 | `6106` |
+| The Volto app's | `volto/.storybook` | The Volto add-on | webpack | 18 | `6006` |
+
+A Storybook builds stories with one bundler and one React, so each app builds its add-on's stories, and this Storybook only reads what the Volto app's publishes: its `index.json` and its story frames.
+
+## Where the files are
+
+```
+aurora/.storybook/                          the configuration of this Storybook
+aurora/scripts/test-storybooks.mjs          the stories' tests
+volto/.storybook/                           the configuration of the Volto app's Storybook
+packages/aurora-multiworkflow/.storybook/   the guides, and the setup, data and test helpers of the Aurora add-on's stories
+```
+
+Each story sits next to its component, in `*.stories.tsx`.
+This Storybook doesn't use the app's `vite.config.ts`, which builds a React Router app, but its own, in `aurora/.storybook/vite.config.ts`.
+It points the core's package name to `packages/multiworkflow/src`, so it needs no build of the core.
+
+## Run it
+
+In the repository's root, `make storybook-start` starts the Volto app's Storybook, waits for it, then starts this one, at `http://localhost:6106`.
+To work on the Aurora add-on alone, run `make storybook-start` in `aurora/`.
+
+## Build it
+
+In the repository's root, `make storybook-build` builds both: this one in `.storybook-build/`, and the Volto app's in `.storybook-build/volto/`, where this one finds it.
+
+## Add stories
+
+- Write a story next to its component, in `*.stories.tsx`, and import `expect`, `fn` and `within` from `.storybook/test.ts` only.
+- Use the shared data of `.storybook/fixtures.ts`.
+- The toolbar menu opens in `document.body`, outside the story: a play function finds what it opens with `within(document.body)`.
+- Every story must pass the checks of the **Accessibility** panel.
+
+## Test the stories
+
+In the repository's root, after `make storybook-build`, `make storybook-test` opens every story of both Storybooks, alone, in Chromium.
+A story fails when it doesn't render, when its play function fails, when the page logs an error, or when axe finds an accessibility violation in it.

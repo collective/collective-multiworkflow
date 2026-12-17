@@ -1,15 +1,15 @@
 ---
 myst:
   html_meta:
-    "description": "Assign additional workflows to content types through behaviors, with full support in plone.restapi and Volto."
-    "property=og:description": "Assign additional workflows to content types through behaviors, with full support in plone.restapi and Volto."
+    "description": "Assign additional workflows to content types through behaviors, with full support in plone.restapi, Volto, and Plone Aurora."
+    "property=og:description": "Assign additional workflows to content types through behaviors, with full support in plone.restapi, Volto, and Plone Aurora."
     "property=og:title": "Multi-Workflow Support for Plone"
-    "keywords": "Plone, collective.multiworkflow, workflow, chain, behavior, Volto"
+    "keywords": "Plone, collective.multiworkflow, workflow, chain, behavior, Volto, Plone Aurora"
 ---
 
 # 🔀 Multi-Workflow Support for Plone
 
-`collective.multiworkflow` lets a behavior add workflows to a content type's workflow chain, and carries those workflows through the catalog, the REST API, and Volto.
+`collective.multiworkflow` lets a behavior add workflows to a content type's workflow chain, and carries those workflows through the catalog, the REST API, Volto, and Plone Aurora.
 
 When a content type provides a participating behavior, this add-on **appends** one or more workflows to that type's chain.
 The chain configured for the type is never replaced, `review_state` never changes meaning, and content that does not provide the behavior is left completely untouched.
@@ -28,7 +28,7 @@ mw_api.get_states(member)
 {'simple_publication_workflow': 'published', 'membership_workflow': 'active'}
 ```
 
-**Status:** alpha, tested with Plone 6.1 and 6.2, and with Volto 19.8.3.
+**Status:** alpha, tested with Plone 6.1 and 6.2, with Volto 19.8.3, and with Plone Aurora 1.0.0-alpha.38.
 {doc}`reference/compatibility` has the full matrix and links to the changelogs.
 
 ```{warning}
@@ -54,7 +54,7 @@ This documentation was written with Claude Opus 5, following the [Plone document
 ## 🧭 Choose your frontend
 
 A Plone site runs one frontend.
-`collective.multiworkflow` has an add-on for Volto.
+`collective.multiworkflow` has an add-on for each of its frontends, Volto and Plone Aurora.
 Install the backend add-on on every site, and the add-on of the frontend your site runs.
 
 ````{grid} 1 1 2 2
@@ -67,6 +67,17 @@ Install the backend add-on on every site, and the add-on of the frontend your si
 :img-alt: The workflow control of the Volto toolbar, with one selector for the publication workflow and one for the membership workflow.
 
 Install `@plone-collective/volto-multiworkflow`, for sites on Volto 19.
+Each workflow of the chain gets a selector in the toolbar's workflow control.
+```
+
+```{grid-item-card} ✨ Plone Aurora
+:link: how-to-guides/install-aurora
+:link-type: doc
+:img-top: /_static/tutorials/aurora-workflow-menu.png
+:img-alt: The toolbar of Plone Aurora with the menu of the additional workflows open, showing the membership workflow in the state Active.
+
+Install `@plone-collective/aurora-multiworkflow`, for sites on Plone Aurora.
+The additional workflows get a menu of their own in the toolbar, beside the More menu.
 ```
 ````
 
@@ -77,12 +88,14 @@ Classic UI is not supported.
 
 ## 📦 Packages
 
-The project publishes two packages, released together with the same version.
+The project publishes four packages, released together with the same version.
 
 | Package | What it is | License |
 | --- | --- | --- |
 | `collective.multiworkflow` | The backend add-on: the workflow chain, the helpers, the catalog index, and the REST API | GPL version 2 |
 | `@plone-collective/volto-multiworkflow` | The add-on for sites with Volto | MIT |
+| `@plone-collective/aurora-multiworkflow` | The add-on for sites with Plone Aurora | MIT |
+| `@plone-collective/multiworkflow` | The frontend core that both add-ons build on: the types of the REST API payloads and the helpers that read them | MIT |
 
 (index-docs-label)=
 
@@ -125,7 +138,7 @@ Understanding, away from the keyboard.
 :link: reference/index
 :link-type: doc
 
-The Python API, the ZCML directive, the catalog index, the REST API, Volto.
+The Python API, the ZCML directive, the catalog index, the REST API, Volto, Plone Aurora.
 
 Technical description of the machinery.
 ```

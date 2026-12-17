@@ -1,0 +1,91 @@
+{
+  "name": "@plone-collective/aurora-multiworkflow",
+  "version": "1.0.0-alpha.2",
+  "description": "Multi-Workflow Support for Plone Aurora: the state and transitions of a content item's additional workflows in the toolbar, and a history that names the workflow of each entry.",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.ts",
+  "keywords": [
+    "aurora",
+    "plone",
+    "workflow",
+    "plone.restapi",
+    "react",
+    "aurora-addon"
+  ],
+  "author": "Érico Andrei",
+  "homepage": "https://github.com/collective/collective-multiworkflow#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/collective/collective-multiworkflow.git",
+    "directory": "packages/aurora-multiworkflow"
+  },
+  "bugs": {
+    "url": "https://github.com/collective/collective-multiworkflow/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "index.ts",
+    "vite.extend.ts",
+    "components",
+    "config",
+    "locales",
+    "routes",
+    "styles",
+    "!**/*.test.ts",
+    "!**/*.test.tsx",
+    "!**/*.stories.tsx",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "vitest",
+    "check:ts": "tsc --project tsconfig.json"
+  },
+  "dependencies": {
+    "@plone-collective/multiworkflow": "workspace:^"
+  },
+  "peerDependencies": {
+    "@plone/cmsui": ">=1.0.0-alpha.25 <2",
+    "@plone/icons": ">=1.0.0-alpha.7 <2",
+    "@plone/layout": ">=1.0.0-alpha.27 <2",
+    "@plone/quanta": ">=1.0.0-alpha.10 <2",
+    "@plone/react-router": ">=2.0.0-alpha.11 <3",
+    "@plone/registry": ">=4.0.0-alpha.12 <5",
+    "react": "^19.1.0",
+    "react-aria-components": "^1.17.0",
+    "react-dom": "^19.1.0",
+    "react-i18next": ">=15.4.1",
+    "react-router": ">=8.5.0"
+  },
+  "devDependencies": {
+    "@plone/client": "catalog:",
+    "@plone/cmsui": "catalog:",
+    "@plone/icons": "catalog:",
+    "@plone/layout": "catalog:",
+    "@plone/quanta": "catalog:",
+    "@plone/react-router": "catalog:",
+    "@plone/registry": "catalog:",
+    "@plone/types": "catalog:",
+    "@testing-library/jest-dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/jest-axe": "^3.5.9",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "i18next": "catalog:",
+    "jest-axe": "^8.0.0",
+    "jsdom": "^28.1.0",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-aria-components": "catalog:",
+    "react-i18next": "catalog:",
+    "react-router": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

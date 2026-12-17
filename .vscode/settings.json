@@ -1,5 +1,9 @@
 {
-  "eslint.workingDirectories": ["./packages/volto-multiworkflow"],
+  "eslint.workingDirectories": [
+    "./packages/multiworkflow",
+    "./packages/volto-multiworkflow",
+    "./packages/aurora-multiworkflow"
+  ],
   "files.encoding": "utf8",
   "stylelint.enable": true,
   "css.validate": false,
@@ -15,9 +19,14 @@
   },
   "ruff.organizeImports": true,
   "ruff.configuration": "packages/collective-multiworkflow/pyproject.toml",
-  "python-envs.workspaceSearchPaths": [".venv"],
+  "python-envs.workspaceSearchPaths": [
+    ".venv"
+  ],
   "python.terminal.activateEnvironment": true,
-  "python.testing.pytestArgs": ["packages/collective-multiworkflow/tests"],
+  "python.testing.pytestArgs": [
+    "packages/collective-multiworkflow/tests",
+    "backend/tests"
+  ],
   "python.testing.unittestEnabled": false,
   "python.testing.pytestEnabled": true,
   "[markdown]": {

@@ -111,6 +111,9 @@ importers:
 
   .:
     dependencies:
+      '@plone-collective/multiworkflow':
+        specifier: workspace:*
+        version: link:../packages/multiworkflow
       '@plone-collective/volto-multiworkflow':
         specifier: workspace:*
         version: link:../packages/volto-multiworkflow
@@ -128,8 +131,23 @@ importers:
         specifier: ^2.2.0
         version: 2.3.2
 
+  ../packages/multiworkflow:
+    devDependencies:
+      tsup:
+        specifier: ^8.5.0
+        version: 8.5.1(jiti@2.7.0)(postcss@8.5.26)(typescript@5.9.3)(yaml@2.9.0)
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+      vitest:
+        specifier: ^3.1.2
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@24.13.3)(@vitest/ui@3.2.7)(jiti@2.7.0)(jsdom@28.1.0(@noble/hashes@1.8.0))(less@3.13.1)(lightningcss@1.33.0)(sass@1.58.0)(terser@5.49.2)(yaml@2.9.0)
+
   ../packages/volto-multiworkflow:
     dependencies:
+      '@plone-collective/multiworkflow':
+        specifier: workspace:^
+        version: link:../multiworkflow
       react:
         specifier: ^18.2.0
         version: 18.2.0
@@ -14894,7 +14912,7 @@ snapshots:
       sirv: 3.0.2
       tinyglobby: 0.2.17
       tinyrainbow: 2.0.0
-      vitest: 3.2.7(@types/debug@4.1.13)(@types/node@24.13.3)(@vitest/ui@3.2.7)(jiti@2.7.0)(jsdom@25.0.1)(less@3.13.1)(lightningcss@1.33.0)(sass@1.58.0)(terser@5.49.2)(yaml@2.9.0)
+      vitest: 3.2.7(@types/debug@4.1.13)(@types/node@24.13.3)(@vitest/ui@3.2.7)(jiti@2.7.0)(jsdom@28.1.0(@noble/hashes@1.8.0))(less@3.13.1)(lightningcss@1.33.0)(sass@1.58.0)(terser@5.49.2)(yaml@2.9.0)
 
   '@vitest/utils@2.0.5':
     dependencies:

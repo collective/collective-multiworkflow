@@ -23,6 +23,7 @@ PROJECT_NAME := $(call setting,.name)
 
 IMAGE_NAME_PREFIX := $(call setting,.container_images_prefix)
 VOLTO_IMAGE_NAME := $(call component,volto,image_name)
+AURORA_IMAGE_NAME := $(call component,aurora,image_name)
 BACKEND_IMAGE_NAME := $(call component,backend,image_name)
 IMAGE_TAG ?= latest
 
@@ -30,12 +31,14 @@ IMAGE_TAG ?= latest
 # starts, as profiles
 export STACK_BASE_HOSTNAME ?= $(PROJECT_NAME).localhost
 export STACK_VOLTO_HOSTNAME ?= $(STACK_BASE_HOSTNAME)
-STACK_PROFILES ?= volto
+export STACK_AURORA_HOSTNAME ?= aurora.$(STACK_BASE_HOSTNAME)
+STACK_PROFILES ?= volto aurora
 COMPOSE := docker compose -f docker-compose.yml $(foreach profile,$(STACK_PROFILES),--profile $(profile))
 
 # Environment variables to be exported
 export PLONE_VERSION := $(call component,backend,base_package_version)
 export VOLTO_VERSION := $(call component,volto,volto_version)
+export AURORA_VERSION := $(call component,aurora,base_package_version)
 
 # We like colors
 # From: https://coderwall.com/p/izxssa/colored-makefile-for-golang-projects
@@ -59,8 +62,10 @@ debug-settings:  ## Debug settings
 	@echo "PROJECT_NAME: $(PROJECT_NAME)"
 	@echo "PLONE_VERSION: $(PLONE_VERSION)"
 	@echo "VOLTO_VERSION: $(VOLTO_VERSION)"
+	@echo "AURORA_VERSION: $(AURORA_VERSION)"
 	@echo "IMAGE_NAME_PREFIX: $(IMAGE_NAME_PREFIX)"
 	@echo "VOLTO_IMAGE_NAME: $(VOLTO_IMAGE_NAME)"
+	@echo "AURORA_IMAGE_NAME: $(AURORA_IMAGE_NAME)"
 
 ###########################################
 # Volto frontend (port 3000)
@@ -78,9 +83,29 @@ volto-start:  ## Start the Volto frontend on port 3000
 	$(MAKE) -C "./volto/" start
 
 .PHONY: volto-test
-volto-test:  ## Test the Volto add-on
+volto-test:  ## Test the Volto add-on and the core
 	@echo "Test Volto"
 	$(MAKE) -C "./volto/" ci-test
+
+###########################################
+# Aurora frontend (port 3100)
+###########################################
+.PHONY: aurora-install
+aurora-install:  ## Install the Aurora frontend
+	$(MAKE) -C "./aurora/" install
+
+.PHONY: aurora-build
+aurora-build:  ## Build the Aurora frontend
+	$(MAKE) -C "./aurora/" build
+
+.PHONY: aurora-start
+aurora-start:  ## Start the Aurora frontend on port 3100
+	$(MAKE) -C "./aurora/" start
+
+.PHONY: aurora-test
+aurora-test:  ## Test the Aurora add-on
+	@echo "Test Aurora"
+	$(MAKE) -C "./aurora/" ci-test
 
 ###########################################
 # Backend: collective.multiworkflow
@@ -97,10 +122,6 @@ backend-create-site: ## Create a Plone site with collective.multiworkflow and ex
 backend-start: ## Start Plone Backend on port 8080
 	$(MAKE) -C "./backend/" start
 
-.PHONY: backend-update-example-content
-backend-update-example-content: ## Export the example content into the add-on's demo package
-	$(MAKE) -C "./backend/" update-example-content
-
 .PHONY: backend-test
 backend-test:  ## Test backend codebase
 	@echo "Test backend"
@@ -109,11 +130,16 @@ backend-test:  ## Test backend codebase
 ###########################################
 # Environment
 ###########################################
+.PHONY: backend-update-example-content
+backend-update-example-content: ## Export the example content into the add-on's demo package
+	$(MAKE) -C "./backend/" update-example-content
+
 .PHONY: install
-install:  ## Install the backend and the frontend
-	@echo "Install Backend & Frontend"
+install:  ## Install the backend and the frontends
+	@echo "Install Backend & Frontends"
 	$(MAKE) backend-install
 	$(MAKE) volto-install
+	$(MAKE) aurora-install
 
 .PHONY: clean
 clean:  ## Clean installation
@@ -129,12 +155,14 @@ format:  ## Format codebase
 	@echo "Format the codebase"
 	$(MAKE) -C "./backend/" format
 	$(MAKE) -C "./volto/" format
+	$(MAKE) -C "./aurora/" format
 
 .PHONY: lint
 lint:  ## Lint codebase
 	@echo "Lint the codebase"
 	$(MAKE) -C "./backend/" lint
 	$(MAKE) -C "./volto/" lint
+	$(MAKE) -C "./aurora/" lint
 
 .PHONY: check
 check:  format lint ## Lint and Format codebase
@@ -145,8 +173,9 @@ check:  format lint ## Lint and Format codebase
 .PHONY: i18n
 i18n:  ## Update locales
 	@echo "Update locales"
-	$(MAKE) -C "./backend/" i18n
 	$(MAKE) -C "./volto/" i18n
+	$(MAKE) -C "./backend/" i18n
+	$(MAKE) -C "./aurora/" i18n
 
 ###########################################
 # Documentation
@@ -164,22 +193,23 @@ docs-livehtml:  ## Build the documentation, and rebuild it on changes, at http:/
 	$(MAKE) -C "./docs/" livehtml
 
 .PHONY: docs-screenshots
-docs-screenshots:  ## Capture the documentation's screenshots; needs the backend and Volto running
+docs-screenshots:  ## Capture the documentation's screenshots; needs the backend, Volto and Aurora running
 	uv run --script docs/scripts/capture_screenshots.py
 
 ###########################################
 # Testing
 ###########################################
 .PHONY: test
-test:  backend-test volto-test ## Test codebase
+test:  backend-test volto-test aurora-test ## Test codebase
 
 ###########################################
 # Container images
 ###########################################
 .PHONY: build-images
-build-images: backend-build-images  ## Build the container images of the backend and the frontend
+build-images: backend-build-images  ## Build the container images of the backend and the frontends
 	@echo "Build"
 	$(MAKE) -C "./volto/" build-image
+	$(MAKE) -C "./aurora/" build-image
 
 .PHONY: backend-build-images
 backend-build-images:  ## Build the container images of the backend: production, and acceptance
@@ -201,6 +231,9 @@ stack-start:  ## Local Stack: Start Services, with the published images (built i
 	@$(COMPOSE) up -d
 ifneq (,$(filter volto,$(STACK_PROFILES)))
 	@echo "Now visit: http://$(STACK_VOLTO_HOSTNAME)"
+endif
+ifneq (,$(filter aurora,$(STACK_PROFILES)))
+	@echo "Now visit: http://$(STACK_AURORA_HOSTNAME)"
 endif
 
 .PHONY: stack-create-site
@@ -229,7 +262,8 @@ stack-rm:  ## Local Stack: Remove Services and Volumes
 # Acceptance
 ###########################################
 .PHONY: acceptance-backend-start
-# The Volto app runs its acceptance tests against this backend.
+# Both frontends run their acceptance tests against the same acceptance
+# backend, on port 55001.
 acceptance-backend-start: ## Start the acceptance backend on port 55001
 	@echo "Start acceptance backend"
 	$(MAKE) -C "./volto/" acceptance-backend-start
@@ -244,17 +278,42 @@ acceptance-volto-test: ## Start the Volto acceptance tests (Playwright) in inter
 	@echo "Start Volto acceptance tests in interactive mode"
 	$(MAKE) -C "./volto/" acceptance-test
 
+.PHONY: acceptance-aurora-dev-start
+acceptance-aurora-dev-start: ## Start the Aurora frontend for acceptance tests
+	@echo "Start acceptance Aurora frontend"
+	$(MAKE) -C "./aurora/" acceptance-frontend-dev-start
+
+.PHONY: acceptance-aurora-test
+acceptance-aurora-test: ## Start the Aurora acceptance tests (Playwright) in interactive mode
+	@echo "Start Aurora acceptance tests in interactive mode"
+	$(MAKE) -C "./aurora/" acceptance-test
+
 ############################################
 # Storybook
 ############################################
+# The Aurora app's Storybook shows the Volto app's as a reference: one
+# Storybook for the core and both add-ons. Each builds with its own app's
+# Storybook, bundler and React. See "Working on this Storybook" in its guides.
 STORYBOOK_BUILD_DIR := $(CURRENT_DIR)/.storybook-build
+VOLTO_STORYBOOK_PORT := 6006
 
 .PHONY: storybook-start
-storybook-start: ## Start the Volto app's Storybook on port 6006
-	$(MAKE) -C "./volto/" storybook-start
+storybook-start: ## Start the Storybooks of both apps, and open the Aurora app's, on port 6106, which shows the Volto app's
+	@echo "$(GREEN)==> Start the Volto app's Storybook, then the Aurora app's$(RESET)"
+	trap 'kill $$(jobs -p) 2> /dev/null || true' EXIT
+	$(MAKE) -C "./volto/" storybook-start STORYBOOK_ARGS="--ci --no-open" > /dev/null &
+	# The Aurora app's Storybook checks its reference when it starts.
+	echo "Waiting for the Volto app's Storybook on port $(VOLTO_STORYBOOK_PORT)"
+	timeout 900 bash -c 'until curl -sf http://localhost:$(VOLTO_STORYBOOK_PORT)/index.json > /dev/null; do sleep 3; done'
+	VOLTO_STORYBOOK_URL=http://localhost:$(VOLTO_STORYBOOK_PORT) $(MAKE) -C "./aurora/" storybook-start
 
 .PHONY: storybook-build
-storybook-build: ## Build the Volto app's Storybook in .storybook-build
-	@echo "$(GREEN)==> Build the Storybook$(RESET)"
+storybook-build: ## Build the Storybooks of both apps, composed, in .storybook-build
+	@echo "$(GREEN)==> Build the Storybooks of both apps$(RESET)"
 	rm -rf $(STORYBOOK_BUILD_DIR)
-	$(MAKE) -C "./volto/" storybook-build STORYBOOK_BUILD_DIR=$(STORYBOOK_BUILD_DIR)
+	VOLTO_STORYBOOK_URL=./volto $(MAKE) -C "./aurora/" storybook-build STORYBOOK_BUILD_DIR=$(STORYBOOK_BUILD_DIR)
+	$(MAKE) -C "./volto/" storybook-build STORYBOOK_BUILD_DIR=$(STORYBOOK_BUILD_DIR)/volto
+
+.PHONY: storybook-test
+storybook-test: ## Test every story of both Storybooks, built in .storybook-build (render, play function, accessibility)
+	$(MAKE) -C "./aurora/" storybook-test STORYBOOK_BUILD_DIR=$(STORYBOOK_BUILD_DIR)

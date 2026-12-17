@@ -1,0 +1,91 @@
+{
+  "name": "@plone-collective/multiworkflow",
+  "version": "1.0.0-alpha.2",
+  "description": "The frontend core of collective.multiworkflow: the types of its REST API payloads, and the helpers that read them, shared by its Volto and Aurora add-ons.",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "plone",
+    "volto",
+    "aurora",
+    "workflow",
+    "plone.restapi"
+  ],
+  "author": "Érico Andrei",
+  "homepage": "https://github.com/collective/collective-multiworkflow#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/collective/collective-multiworkflow.git",
+    "directory": "packages/multiworkflow"
+  },
+  "bugs": {
+    "url": "https://github.com/collective/collective-multiworkflow/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./chain": {
+      "import": {
+        "types": "./dist/chain.d.ts",
+        "default": "./dist/chain.js"
+      },
+      "require": {
+        "types": "./dist/chain.d.cts",
+        "default": "./dist/chain.cjs"
+      }
+    },
+    "./history": {
+      "import": {
+        "types": "./dist/history.d.ts",
+        "default": "./dist/history.js"
+      },
+      "require": {
+        "types": "./dist/history.d.cts",
+        "default": "./dist/history.cjs"
+      }
+    },
+    "./states": {
+      "import": {
+        "types": "./dist/states.d.ts",
+        "default": "./dist/states.js"
+      },
+      "require": {
+        "types": "./dist/states.d.cts",
+        "default": "./dist/states.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.1.2"
+  }
+}
