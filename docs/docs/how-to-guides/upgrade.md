@@ -296,5 +296,5 @@ After restarting both the backend and the frontend, check the following.
 - An object imported before the upgrade grants the permissions of the state it is in.
 
 ```{seealso}
-The changelogs of [`collective.multiworkflow`](https://github.com/collective/collective-multiworkflow/blob/main/backend/CHANGELOG.md) and [`@plone-collective/volto-multiworkflow`](https://github.com/collective/collective-multiworkflow/blob/main/frontend/packages/volto-multiworkflow/CHANGELOG.md) for the complete list of changes.
+The changelogs of [`collective.multiworkflow`](https://github.com/collective/collective-multiworkflow/blob/main/packages/collective-multiworkflow/CHANGELOG.md) and [`@plone-collective/volto-multiworkflow`](https://github.com/collective/collective-multiworkflow/blob/main/packages/volto-multiworkflow/CHANGELOG.md) for the complete list of changes.
 ```

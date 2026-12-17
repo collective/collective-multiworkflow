@@ -3,6 +3,12 @@ node_modules
 /core
 /public
 *.mo
+.*_cache
+# The Storybook of the Volto app, built by `make storybook-build`
+/.storybook-build/
+
+# The virtual environment of the backend app and the docs
+/.venv/
 
 # Local, machine-specific Claude Code notes
 .claude/*.local.*

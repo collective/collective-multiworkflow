@@ -30,7 +30,7 @@ manage-workflows-in-volto
 :link-type: doc
 
 Give a content type a membership workflow that runs alongside publication, transition it without disturbing `review_state`, and find the content again with a catalog query.
-+++
+
 Start here.
 ````
 

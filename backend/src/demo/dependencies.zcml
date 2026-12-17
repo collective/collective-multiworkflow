@@ -1,0 +1,15 @@
+<configure xmlns="http://namespaces.zope.org/zope">
+
+  <!-- List all packages you depend here -->
+  <include package="plone.restapi" />
+  <include package="plone.volto" />
+  <!-- meta first: the example behavior uses the
+       <plone:additionalworkflows /> directive. -->
+  <include
+      package="collective.multiworkflow"
+      file="meta.zcml"
+      />
+  <include package="collective.multiworkflow" />
+  <include package="collective.multiworkflow.demo" />
+
+</configure>

@@ -1,5 +1,5 @@
 from AccessControl.SecurityManagement import newSecurityManager
-from collective.multiworkflow.interfaces import IBrowserLayer
+from demo.interfaces import IBrowserLayer
 from Products.CMFPlone.factory import _DEFAULT_PROFILE
 from Products.CMFPlone.factory import addPloneSite
 from Products.GenericSetup.tool import SetupTool
@@ -14,7 +14,7 @@ import transaction
 truthy = frozenset(("t", "true", "y", "yes", "on", "1"))
 
 
-def asbool(s):
+def asbool(s: str | bool | None) -> bool:
     """Return the boolean value ``True`` if the case-lowered value of string
     input ``s`` is a :term:`truthy string`. If ``s`` is already one of the
     boolean values ``True`` or ``False``, return it."""
@@ -63,17 +63,13 @@ if site_id not in app.objectIds():
     transaction.commit()
 
     portal_setup: SetupTool = site.portal_setup
-    portal_setup.runAllImportStepsFromProfile(
-        "profile-collective.multiworkflow:default"
-    )
+    # The demo profile installs the add-on and its example behavior.
+    portal_setup.runAllImportStepsFromProfile("profile-demo:default")
     transaction.commit()
 
     if EXAMPLE_CONTENT:
-        # Two profiles on purpose: `demo` is configuration only, `content`
-        # carries the importer that creates the example objects.
-        portal_setup.runAllImportStepsFromProfile(
-            "profile-collective.multiworkflow.demo:demo"
-        )
+        # Kept apart from the demo profile: the importer behind `content`
+        # creates the example objects.
         portal_setup.runAllImportStepsFromProfile(
             "profile-collective.multiworkflow.demo:content"
         )

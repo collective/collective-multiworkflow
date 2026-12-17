@@ -97,7 +97,7 @@ A marker applied to an object with `alsoProvides` follows the same rule: markers
 
 The order is a consequence of how contributions are collected, not a policy of this package.
 `plone.dexterity` provides an object's behavior markers in the order the type lists them, and `zope.component` returns the subscribers of an object's interfaces starting from the least specific one.
-The test suite asserts it, in `backend/tests/chain/test_contribution_order.py`.
+The test suite asserts it, in `packages/collective-multiworkflow/tests/chain/test_contribution_order.py`.
 
 ### Errors
 

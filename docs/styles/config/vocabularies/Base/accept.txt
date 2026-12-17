@@ -10,3 +10,7 @@ Ortegas
 [Ss]erializer(s)?
 [Ss]ubpackage(s)?
 [Ss]uperset
+Corepack
+mypy
+repoplone
+Stylelint

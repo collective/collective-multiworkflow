@@ -1,0 +1,1 @@
+Moved the package to `packages/volto-multiworkflow`, in the repoplone 2.x layout, with its own ESLint configuration and type check, and replaced the Cypress acceptance tests of the Volto app with Playwright tests of the workflow control. @ericof
