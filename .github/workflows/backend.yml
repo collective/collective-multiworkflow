@@ -54,10 +54,10 @@ jobs:
       # The Plone and Python versions that pyproject.toml declares. Plone 6.1
       # supports Python up to 3.13.
       matrix:
-        plone-version: ['6.1.6', '6.2.1']
+        plone-version: ['6.1.7', '6.2.4']
         python-version: ['3.11', '3.12', '3.13', '3.14']
         exclude:
-          - plone-version: '6.1.6'
+          - plone-version: '6.1.7'
             python-version: '3.14'
     steps:
       - uses: actions/checkout@v7
