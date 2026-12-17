@@ -5,11 +5,12 @@
 #     "playwright",
 # ]
 # ///
-"""Capture the screenshots of the documentation, in Volto.
+"""Capture the screenshots of the documentation, in Volto and Plone Aurora.
 
-Start the backend and the Volto frontend first (``make backend-create-site``,
-``make backend-start``, ``make volto-start``), then run
-``make docs-screenshots`` from the repository root.
+Start the backend and both frontends first (``make backend-create-site``,
+``make backend-start``, ``make volto-start``, ``make aurora-start``), then run
+``make docs-screenshots`` from the repository root. ``FRONTENDS`` chooses the
+frontends to capture, ``volto aurora`` by default.
 
 The script prepares its content through the REST API: a Profile, ``Erica
 Ortegas``, whose membership and publication workflows both went through a few
@@ -23,18 +24,27 @@ from pathlib import Path
 from PIL import Image
 from playwright.sync_api import Locator
 from playwright.sync_api import Page
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 
+import base64
+import hashlib
+import hmac
 import json
 import os
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 
 BACKEND = os.environ.get("BACKEND_URL", "http://localhost:8080/Plone")
 VOLTO = os.environ.get("VOLTO_URL", "http://localhost:3000")
+AURORA = os.environ.get("AURORA_URL", "http://localhost:3100")
+FRONTENDS = os.environ.get("FRONTENDS", "volto aurora").split()
+#: The secret Plone Aurora signs its session cookie with, its COOKIE_SECRET.
+COOKIE_SECRET = os.environ.get("COOKIE_SECRET", "default")
 USERNAME = os.environ.get("PLONE_USERNAME", "admin")
 PASSWORD = os.environ.get("PLONE_PASSWORD", "admin")
 
@@ -129,12 +139,20 @@ def prepare(token: str) -> None:
     api("POST", f"/{CONTENT_ID}/@workflow/publish", token)
 
 
-def save(page: Page, name: str, element: Locator | None = None) -> None:
+def save(
+    page: Page,
+    name: str,
+    element: Locator | None = None,
+    menus: list[Locator] | None = None,
+) -> None:
     """Take a screenshot, of the toolbar or of an element.
 
     :param page: The browser page.
     :param name: The file name, without extension.
     :param element: The element to photograph, or the toolbar.
+    :param menus: The open menus of a toolbar shot, which must be visible:
+        Volto's workflow control by default. For any other, the shot is
+        cropped to the toolbar and the menus, wherever they open.
     """
     path = OUTPUT / f"{name}.png"
     page.add_style_tag(content=STABILIZE)
@@ -143,8 +161,23 @@ def save(page: Page, name: str, element: Locator | None = None) -> None:
     if element is None:
         # The toolbar shots are of its open menu: fail rather than save a
         # picture of a closed one.
-        page.locator(".state-select").wait_for(state="visible", timeout=5_000)
-        page.screenshot(path=path, clip=TOOLBAR)
+        clip = TOOLBAR
+        if menus is None:
+            page.locator(".state-select").wait_for(state="visible", timeout=5_000)
+        else:
+            boxes = []
+            for menu in menus:
+                menu.wait_for(state="visible", timeout=5_000)
+                boxes.append(menu.bounding_box())
+            boxes = [box for box in boxes if box]
+            if boxes:
+                clip = {
+                    "x": 0,
+                    "y": 0,
+                    "width": round(max(b["x"] + b["width"] for b in boxes) + 16),
+                    "height": round(max(b["y"] + b["height"] for b in boxes) + 16),
+                }
+        page.screenshot(path=path, clip=clip)
     else:
         element.screenshot(path=path)
     with Image.open(path) as image:
@@ -195,23 +228,77 @@ def volto(page: Page) -> None:
     history = page.locator("#page-history")
     history.locator("[data-workflow]").first.wait_for()
     page.mouse.move(VIEWPORT["width"] - 1, VIEWPORT["height"] - 1)
-    save(page, "history", history.locator("table").first)
+    table = history.locator("table").first
+    save(page, "history", table)
     # The newest entries only: the transitions of both workflows, above the
     # creation of the content.
-    with Image.open(OUTPUT / "history.png") as image:
-        rows = history.locator("table tr")
-        table = history.locator("table").first.bounding_box()
-        edited = rows.filter(has_text="Edited").first.bounding_box()
-        if table and edited:
-            scale = image.width / table["width"]
-            bottom = round((edited["y"] - table["y"]) * scale)
-            image.crop((0, 0, image.width, bottom)).save(
-                OUTPUT / "history.png", optimize=True
-            )
+    crop_above_edited("history", table)
+
+
+def crop_above_edited(name: str, table: Locator) -> None:
+    """Keep the newest entries of a history: those above its "Edited" row.
+
+    :param name: The file name of the screenshot, without extension.
+    :param table: The history table that the screenshot shows.
+    """
+    path = OUTPUT / f"{name}.png"
+    with Image.open(path) as image:
+        box = table.bounding_box()
+        edited = table.locator("tr").filter(has_text="Edited").first.bounding_box()
+        if box and edited:
+            scale = image.width / box["width"]
+            bottom = round((edited["y"] - box["y"]) * scale)
+            image.crop((0, 0, image.width, bottom)).save(path, optimize=True)
+
+
+def aurora_cookie(token: str) -> str:
+    """The session cookie of Plone Aurora, as ``@plone/react-router`` signs it.
+
+    :param token: The JSON Web Token of the user.
+    :returns: The value of the ``auth_seven`` cookie.
+    """
+    value = base64.b64encode(json.dumps(token).encode()).decode()
+    digest = hmac.new(COOKIE_SECRET.encode(), value.encode(), hashlib.sha256)
+    signature = base64.b64encode(digest.digest()).decode().rstrip("=")
+    return urllib.parse.quote(f"{value}.{signature}", safe="")
+
+
+def aurora(page: Page) -> None:
+    """Photograph the toolbar menu and the history in Plone Aurora.
+
+    :param page: The browser page.
+    """
+    page.goto(f"/{CONTENT_ID}", wait_until="networkidle")
+    page.get_by_role("button", name="Additional workflows").click()
+    menu = page.get_by_role("menu", name="Additional workflows")
+    membership = page.get_by_role("menuitem", name="Membership Active")
+    membership.wait_for()
+    page.mouse.move(VIEWPORT["width"] - 1, VIEWPORT["height"] - 1)
+    save(page, "aurora-workflow-menu", menus=[menu])
+
+    # Hovering the state opens its submenu: a click after the hover would
+    # close it again. The keyboard opens it when the hover didn't.
+    membership.hover()
+    lapse = page.get_by_role("menuitem", name="Lapse")
+    try:
+        lapse.wait_for(timeout=3_000)
+    except PlaywrightTimeoutError:
+        membership.press("Enter")
+        lapse.wait_for()
+    # The toolbar menu and its submenu, which opens below the state.
+    submenu = page.get_by_role("menu").filter(has=lapse)
+    save(page, "aurora-workflow-transitions", menus=[menu, submenu])
+
+    page.goto(f"/@@history/{CONTENT_ID}", wait_until="networkidle")
+    table = page.locator("table.multiworkflow-history")
+    table.locator("[data-workflow]").first.wait_for()
+    page.mouse.move(VIEWPORT["width"] - 1, VIEWPORT["height"] - 1)
+    save(page, "aurora-history", table)
+    crop_above_edited("aurora-history", table)
 
 
 def main() -> None:
-    """Prepare the example, then capture Volto."""
+    """Prepare the example, then capture each frontend."""
     OUTPUT.mkdir(parents=True, exist_ok=True)
     token = get_token()
     prepare(token)
@@ -221,10 +308,20 @@ def main() -> None:
     )
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
-        context = browser.new_context(viewport=VIEWPORT, base_url=VOLTO)
-        context.set_default_timeout(TIMEOUT)
-        context.add_cookies([{"name": "auth_token", "value": token, "url": VOLTO}])
-        volto(context.new_page())
+        if "volto" in FRONTENDS:
+            context = browser.new_context(viewport=VIEWPORT, base_url=VOLTO)
+            context.set_default_timeout(TIMEOUT)
+            context.add_cookies([{"name": "auth_token", "value": token, "url": VOLTO}])
+            volto(context.new_page())
+            context.close()
+        if "aurora" in FRONTENDS:
+            context = browser.new_context(viewport=VIEWPORT, base_url=AURORA)
+            context.set_default_timeout(TIMEOUT)
+            context.add_cookies([
+                {"name": "auth_seven", "value": aurora_cookie(token), "url": AURORA}
+            ])
+            aurora(context.new_page())
+            context.close()
         browser.close()
 
 

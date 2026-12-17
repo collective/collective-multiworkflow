@@ -4,7 +4,7 @@ import {
   getAdditionalWorkflows,
   hasAdditionalWorkflows,
 } from './chain';
-import type { WorkflowChainEntry } from '../types';
+import type { WorkflowChainEntry } from './types';
 
 const publication: WorkflowChainEntry = {
   workflow_id: 'simple_publication_workflow',

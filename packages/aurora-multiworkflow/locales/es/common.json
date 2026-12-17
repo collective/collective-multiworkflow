@@ -1,0 +1,18 @@
+{
+  "multiworkflow": {
+    "menu": {
+      "label": "Flujos de trabajo adicionales",
+      "transitions": "Transiciones de {{workflow}}"
+    },
+    "history": {
+      "title": "Historial de {{title}}",
+      "back": "Volver al contenido",
+      "empty": "Este elemento aún no tiene historial.",
+      "what": "Qué",
+      "workflow": "Flujo de trabajo",
+      "who": "Quién",
+      "when": "Cuándo",
+      "comments": "Nota de cambio"
+    }
+  }
+}

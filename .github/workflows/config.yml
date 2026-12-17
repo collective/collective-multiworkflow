@@ -1,6 +1,6 @@
 name: "Compute Config variables"
 
-# The components (backend, volto), their versions, image names and
+# The components (backend, volto, aurora), their versions, image names and
 # watched paths come from repository.toml, through `repoplone settings
 # github-outputs`.
 
@@ -22,14 +22,17 @@ on:
       volto:
         description: "Flag reporting if we should run the Volto jobs"
         value: ${{ jobs.config.outputs.volto }}
+      aurora:
+        description: "Flag reporting if we should run the Aurora jobs"
+        value: ${{ jobs.config.outputs.aurora }}
       storybook:
-        description: "Flag reporting if we should build the Storybook"
+        description: "Flag reporting if we should build the Storybooks"
         value: ${{ jobs.config.outputs.storybook }}
       docs:
         description: "Flag reporting if we should build and check the documentation"
         value: ${{ jobs.config.outputs.docs }}
       deploy-docs:
-        description: "Flag reporting if we should deploy the documentation and the Storybook to GitHub Pages"
+        description: "Flag reporting if we should deploy the documentation and the Storybooks to GitHub Pages"
         value: ${{ jobs.config.outputs.deploy-docs }}
       base-tag:
         description: "Base tag to be used when creating container images"
@@ -49,6 +52,9 @@ on:
       volto-version:
         description: "Volto version of the volto component"
         value: ${{ jobs.config.outputs.volto-version }}
+      aurora-version:
+        description: "Plone Aurora version of the aurora component"
+        value: ${{ jobs.config.outputs.aurora-version }}
 
 jobs:
   config:
@@ -56,7 +62,8 @@ jobs:
     outputs:
       backend: ${{ steps.filter.outputs.backend == 'true' || steps.filter.outputs.ci == 'true' }}
       volto: ${{ steps.filter.outputs.volto == 'true' || steps.filter.outputs.ci == 'true' }}
-      # GitHub Pages publishes the documentation and the Storybook as one
+      aurora: ${{ steps.filter.outputs.aurora == 'true' || steps.filter.outputs.ci == 'true' }}
+      # GitHub Pages publishes the documentation and the Storybooks as one
       # site, so when either changes on main both are built: the site never
       # ships half of a change.
       storybook: ${{ steps.filter.outputs.storybook == 'true' || steps.filter.outputs.ci == 'true' || steps.deploy-docs.outputs.deploy-docs == 'true' }}
@@ -66,6 +73,7 @@ jobs:
       image-name-prefix: ${{ steps.repoplone.outputs.image-name-prefix }}
       plone-version: ${{ steps.repoplone.outputs.backend-version }}
       volto-version: ${{ steps.repoplone.outputs.volto-volto-version }}
+      aurora-version: ${{ steps.repoplone.outputs.aurora-version }}
 
     steps:
       - name: Checkout
@@ -101,6 +109,7 @@ jobs:
               - 'repository.toml'
             storybook:
               - 'volto/**'
+              - 'aurora/**'
               - 'packages/**'
               - '.github/workflows/storybook.yml'
             # The docs build with the backend app's environment and read the
@@ -111,7 +120,7 @@ jobs:
               - 'packages/**'
 
       # Publish on GitHub Pages from main, when the documentation, the
-      # Storybook or the CI changed.
+      # Storybooks or the CI changed.
       - name: Compute whether to deploy the documentation and Storybook
         id: deploy-docs
         shell: bash
@@ -124,9 +133,11 @@ jobs:
           echo 'image-name-prefix: ${{ steps.repoplone.outputs.image-name-prefix }}'
           echo 'plone-version: ${{ steps.repoplone.outputs.backend-version }}'
           echo 'volto-version: ${{ steps.repoplone.outputs.volto-volto-version }}'
+          echo 'aurora-version: ${{ steps.repoplone.outputs.aurora-version }}'
           echo 'event-name: ${{ github.event_name }}'
           echo 'Paths - backend: ${{ steps.filter.outputs.backend }}'
           echo 'Paths - volto: ${{ steps.filter.outputs.volto }}'
+          echo 'Paths - aurora: ${{ steps.filter.outputs.aurora }}'
           echo 'Paths - ci: ${{ steps.filter.outputs.ci }}'
           echo 'Paths - storybook: ${{ steps.filter.outputs.storybook }}'
           echo 'Paths - docs: ${{ steps.filter.outputs.docs }}'

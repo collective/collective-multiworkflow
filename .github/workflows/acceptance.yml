@@ -1,7 +1,8 @@
 name: Acceptance tests
 
-# The Playwright acceptance tests of one frontend, the Volto app in `volto`,
-# against the acceptance server of collective.multiworkflow, from `backend`.
+# The Playwright acceptance tests of one frontend: the Volto app in `volto`,
+# or the Aurora app in `aurora`, against the acceptance server of
+# collective.multiworkflow, from `backend`.
 on:
   workflow_call:
     inputs:

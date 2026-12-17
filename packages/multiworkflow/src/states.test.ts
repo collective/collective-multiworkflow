@@ -6,7 +6,7 @@ import {
   getWorkflowStates,
   parseWorkflowState,
 } from './states';
-import type { WithWorkflowStates } from '../types';
+import type { WithWorkflowStates } from './types';
 
 const PUBLISHED = 'simple_publication_workflow|published';
 const ACTIVE = 'foundation_member_workflow|active';

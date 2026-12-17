@@ -28,6 +28,17 @@ const meta: StoryMeta<HistoryTableProps> = {
   // Volto's FormattedDate reads the locale from the store.
   decorators: [withStore()],
   parameters: {
+    // The table keeps the markup of Volto core's History, to keep its
+    // upgrades small diffs: an actions column without a header, and the
+    // unlabelled actions dropdown of each revision. Both are Volto's.
+    a11y: {
+      config: {
+        rules: [
+          { id: 'empty-table-header', enabled: false },
+          { id: 'aria-input-field-name', enabled: false },
+        ],
+      },
+    },
     docs: {
       description: {
         component:

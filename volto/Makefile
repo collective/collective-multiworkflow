@@ -84,8 +84,11 @@ core/packages/registry/dist: $(shell find core/packages/registry/src -type f)
 core/packages/components/dist: $(shell find core/packages/components/src -type f)
 	pnpm --filter @plone/components build
 
+../packages/multiworkflow/dist: $(shell find ../packages/multiworkflow/src -type f)
+	pnpm --filter @plone-collective/multiworkflow build
+
 .PHONY: build-deps
-build-deps: core/packages/registry/dist core/packages/components/dist ## Build dependencies
+build-deps: core/packages/registry/dist core/packages/components/dist ../packages/multiworkflow/dist ## Build dependencies
 
 .PHONY: i18n
 i18n: ## Sync i18n
@@ -128,7 +131,8 @@ backend-docker-start:	## Starts a Docker-based backend for development
 	docker run -it --rm --name=backend -p 8080:8080 -e SITE=Plone $(DOCKER_IMAGE)
 
 ## Storybook
-# The Volto add-on's stories.
+# The Volto add-on's stories. The repository's `make storybook-start` and
+# `make storybook-build` show them in the Aurora app's Storybook too.
 STORYBOOK_BUILD_DIR ?= $(CURRENT_DIR)/.storybook-build
 # Options of `storybook dev`, such as `--ci --no-open`
 STORYBOOK_ARGS ?=
@@ -139,7 +143,7 @@ storybook-start: ## Start Storybook server on port 6006
 	pnpm run storybook $(STORYBOOK_ARGS)
 
 .PHONY: storybook-build
-storybook-build: ## Build Storybook
+storybook-build: ../packages/multiworkflow/dist ## Build Storybook
 	@echo "$(GREEN)==> Build Storybook$(RESET)"
 	mkdir -p $(STORYBOOK_BUILD_DIR)
 	pnpm run storybook-build -o $(STORYBOOK_BUILD_DIR)

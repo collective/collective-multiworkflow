@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# collective-multiworkflow frontend
+
+This Storybook is for developers who change or style the frontend of `collective.multiworkflow`: in a site's theme, in an add-on of their own, or in collective-multiworkflow itself.
+
+`collective.multiworkflow` gives a content item more than one workflow.
+Its primary workflow drives `review_state`, as in any Plone site; each additional workflow drives a state variable of its own.
+The backend serves them all in the `chain` key of `@workflow`, and names the workflow of each entry of `@history`.
+
+## Three packages, two Storybooks
+
+| Package | What it holds | Its stories |
+| --- | --- | --- |
+| `@plone-collective/multiworkflow` | The types of the payloads, and the helpers that read them, shared by both add-ons. It has no components. | None: its unit tests cover it. |
+| `@plone-collective/volto-multiworkflow` | The workflow control of Volto's toolbar, with every workflow of the chain, and Volto's history, with a workflow column. | **Volto add-on** |
+| `@plone-collective/aurora-multiworkflow` | A toolbar menu with the additional workflows, the history at `/@@history`, and a state badge. | **Aurora add-on** |
+
+This Storybook is the Aurora app's, in `aurora/`: it has the guides and the Aurora add-on's stories.
+The Volto add-on's stories build in the Volto app's Storybook, in `volto/`, with Volto's tools, and this Storybook shows them in its sidebar.
+Both use the same Profile, in the publication workflow and in the membership workflow of the demo project.
+
+## What the Aurora add-on adds
+
+| Component | Where it shows |
+| --- | --- |
+| `WorkflowMenu` | The toolbar of a content item with additional workflows, after the More menu, which keeps the primary workflow. |
+| `HistoryView` | `/@@history/<path>`, in place of the CMS UI's history. |
+| `StateBadge` | Wherever a project shows a state: it's exported for listings and views. |

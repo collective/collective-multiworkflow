@@ -8,6 +8,7 @@ FROM plone/frontend-builder:${VOLTO_VERSION} AS builder
 # `/app/packages/<name>` instead, and the workspace and the lockfile are
 # rewritten to match.
 COPY --chown=node packages/volto-multiworkflow /app/packages/volto-multiworkflow
+COPY --chown=node packages/multiworkflow /app/packages/multiworkflow
 COPY --chown=node volto/volto.config.js /app/
 COPY --chown=node volto/package.json /app/package.json.temp
 COPY --chown=node volto/mrs.developer.json /app/
@@ -21,6 +22,9 @@ RUN --mount=type=cache,id=pnpm,target=/app/.pnpm-store,uid=1000 <<EOT
     rm package.json.temp
     pnpm dlx mrs-developer missdev --no-config --fetch-https
     pnpm install && pnpm build:deps
+    # The builder's `build:deps` builds Volto's packages only. The add-on
+    # imports the core from its build.
+    pnpm --filter @plone-collective/multiworkflow build
     pnpm build
     # This is necessary because the build is trying to recreate the node_modules folder
     # by telling it to CI=1 it will just recreate them

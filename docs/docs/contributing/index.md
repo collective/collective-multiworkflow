@@ -25,8 +25,11 @@ The repository is a [repoplone](https://github.com/plone/repoplone) monorepo.
 | --- | --- |
 | `backend/` | The backend app: `demo`, a Plone project that installs `collective.multiworkflow` and its example behavior. |
 | `volto/` | The Volto app that develops the Volto add-on, with Volto checked out in `volto/core`. |
+| `aurora/` | The Plone Aurora app that develops the Aurora add-on, and holds the repository's Storybook. |
 | `packages/collective-multiworkflow/` | The backend add-on `collective.multiworkflow`. |
 | `packages/volto-multiworkflow/` | The Volto add-on `@plone-collective/volto-multiworkflow`. |
+| `packages/aurora-multiworkflow/` | The Plone Aurora add-on `@plone-collective/aurora-multiworkflow`. |
+| `packages/multiworkflow/` | The frontend core `@plone-collective/multiworkflow`, which both add-ons build on. The Volto app lints, type checks, and tests it. |
 | `docs/` | This documentation. |
 
 The `Makefile` at the root runs the targets of each folder.
@@ -64,6 +67,7 @@ make volto-start
 The backend serves the site `Plone` at `http://localhost:8080/Plone`, with `admin` as user and password.
 The site has the example behavior, and example content: the Profile items of {doc}`/how-to-guides/install-the-demo`.
 Volto runs at `http://localhost:3000`.
+To work on the Plone Aurora add-on, run `make aurora-start` instead of `make volto-start`: Plone Aurora runs at `http://localhost:3100`.
 
 (contributing-checks-label)=
 
@@ -71,21 +75,23 @@ Volto runs at `http://localhost:3000`.
 
 | Command | Checks |
 | --- | --- |
-| `make lint` | The backend's lint, and ESLint, Prettier, Stylelint, and the type check of the Volto add-on |
+| `make lint` | The backend's lint, and ESLint, Prettier, Stylelint, and the type checks of the frontend core and of both frontend add-ons |
 | `make format` | Fixes what `make lint` reports and can fix |
-| `make test` | The tests of the backend add-on and of the demo project, and the unit tests of the Volto add-on |
+| `make test` | The tests of the backend add-on and of the demo project, and the unit tests of the frontend core and of both frontend add-ons |
 | `make -C backend typecheck` | The type annotations of the backend add-on and of the demo project, with mypy |
 | `make i18n` | The messages of both add-ons |
-| `make storybook-build` | Builds the Storybook of the Volto add-on in `.storybook-build` |
+| `make storybook-build` | Builds the Storybook of the Plone Aurora app in `.storybook-build`, with the Volto app's in `.storybook-build/volto` |
+| `make storybook-test` | Opens every story of both Storybooks, and checks that each renders, plays, and passes axe |
 
 The Storybook is published at [`collective.github.io/collective-multiworkflow/storybook`](https://collective.github.io/collective-multiworkflow/storybook/), next to this documentation.
-Every story is also rendered by the unit tests of the Volto add-on.
+It's the Plone Aurora app's, with the Aurora add-on's stories, and it shows the Volto app's, with the Volto add-on's.
+Its guide "Working on this Storybook" explains how the two fit together.
 
 (contributing-acceptance-label)=
 
 ## 🧪 Run the acceptance tests
 
-The acceptance tests of the Volto app use Playwright.
+The acceptance tests of both apps use Playwright.
 They run against the acceptance server of the demo project, which `make acceptance-backend-start` starts from `backend/` on port 55001.
 Its site has the add-on and its example behavior installed.
 
@@ -94,6 +100,14 @@ make -C volto install-acceptance
 make acceptance-backend-start
 make acceptance-volto-dev-start
 make acceptance-volto-test
+```
+
+For the Plone Aurora app, with the same acceptance backend:
+
+```shell
+make -C aurora install-acceptance
+make acceptance-aurora-dev-start
+make acceptance-aurora-test
 ```
 
 (contributing-docs-label)=
@@ -139,6 +153,8 @@ Changes to the repository itself go in the root `news/` folder.
 | --- | --- |
 | `collective.multiworkflow` | `packages/collective-multiworkflow/news/` |
 | `@plone-collective/volto-multiworkflow` | `packages/volto-multiworkflow/news/` |
+| `@plone-collective/aurora-multiworkflow` | `packages/aurora-multiworkflow/news/` |
+| `@plone-collective/multiworkflow` | `packages/multiworkflow/news/` |
 
 Name the fragment after its issue and type, such as `15.internal`.
 A change without an issue takes a `+` and a short name, such as `+history.bugfix`.
@@ -153,21 +169,21 @@ The `CHANGELOG.md` at the root has, for each release, a section per package, nam
 
 ## 🐳 Run the local stack
 
-`docker-compose.yml` runs the backend and Volto images behind Traefik.
+`docker-compose.yml` runs the backend, Volto, and Plone Aurora images behind Traefik.
 
 ```shell
 make stack-start
 make stack-create-site
 ```
 
-Volto then answers at `http://collective-multiworkflow.localhost`.
+Volto then answers at `http://collective-multiworkflow.localhost`, and Plone Aurora at `http://aurora.collective-multiworkflow.localhost`.
 `make stack-rm` removes the stack and its data.
 
 (contributing-release-label)=
 
 ## 🚢 Release the packages
 
-Both packages share one version, in `version.txt`.
+The packages share one version, in `version.txt`.
 A maintainer cuts a release with repoplone.
 
 ```shell
@@ -179,7 +195,7 @@ The first command shows the next alpha without committing, tagging, or publishin
 The second sets the version in every package, builds the changelogs from the news fragments, tags the release, and creates it on GitHub.
 
 Publishing the GitHub release runs the `release.yml` workflow.
-It publishes `collective.multiworkflow` to PyPI and `@plone-collective/volto-multiworkflow` to npm.
+It publishes `collective.multiworkflow` to PyPI, and the core and both frontend add-ons to npm, the core first.
 Both registries use trusted publishing for this repository, the `release.yml` workflow, and the `release` environment, so the workflow stores no token.
 A pre-release goes to the npm dist-tag named after it, such as `alpha`.
 

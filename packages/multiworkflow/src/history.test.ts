@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatStateChange,
   getWorkflowTitles,
   markCurrentVersion,
   spansMultipleWorkflows,
   threadPreviousStates,
 } from './history';
-import type { HistoryEntry, WorkflowChainEntry } from '../types';
+import type { HistoryEntry, WorkflowChainEntry } from './types';
 
 const PUBLICATION = 'simple_publication_workflow';
 const MEMBERSHIP = 'foundation_member_workflow';
@@ -201,5 +202,29 @@ describe('getWorkflowTitles', () => {
 
   it('is empty when there is no chain', () => {
     expect(getWorkflowTitles(undefined)).toEqual({});
+  });
+});
+
+describe('formatStateChange', () => {
+  it('names the state an entry came from and the state it went to', () => {
+    expect(
+      formatStateChange(
+        workflowEntry(PUBLICATION, 'Published', {
+          prev_state_title: 'Private',
+        }),
+      ),
+    ).toBe('Private → Published');
+  });
+
+  it("names the new state alone on a workflow's first entry", () => {
+    // A workflow's first entry can carry an action, yet come from no state:
+    // it must not read `undefined → Pending`.
+    expect(formatStateChange(workflowEntry(MEMBERSHIP, 'Pending'))).toBe(
+      'Pending',
+    );
+  });
+
+  it('is empty for an entry that names no state', () => {
+    expect(formatStateChange(versioningEntry(1))).toBe('');
   });
 });

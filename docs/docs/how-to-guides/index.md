@@ -21,6 +21,7 @@ If you are meeting the package for the first time, work through {doc}`/tutorials
 :hidden: true
 
 install
+install-aurora
 install-the-demo
 declare-additional-workflows
 write-a-composing-workflow
@@ -45,6 +46,13 @@ troubleshoot
 :link-type: doc
 
 Add the backend package and the Volto add-on to a project, and install the profile.
+````
+
+````{grid-item-card} Install with Plone Aurora
+:link: install-aurora
+:link-type: doc
+
+Add the backend package and the Plone Aurora add-on to a project, and install the profile.
 ````
 
 ````{grid-item-card} Install the worked example

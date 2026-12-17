@@ -13,6 +13,7 @@
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/collective.multiworkflow)](https://pypi.org/project/collective.multiworkflow/)
 [![PyPI - Plone Versions](https://img.shields.io/pypi/frameworkversions/plone/collective.multiworkflow)](https://pypi.org/project/collective.multiworkflow/)
 [![npm](https://img.shields.io/npm/v/@plone-collective/volto-multiworkflow)](https://www.npmjs.com/package/@plone-collective/volto-multiworkflow)
+[![npm Aurora](https://img.shields.io/npm/v/@plone-collective/aurora-multiworkflow?label=npm%20aurora)](https://www.npmjs.com/package/@plone-collective/aurora-multiworkflow)
 
 [![Documentation](https://img.shields.io/badge/docs-collective.github.io-0083be)](https://collective.github.io/collective-multiworkflow/)
 [![Storybook](https://img.shields.io/badge/-Storybook-ff4785?logo=Storybook&logoColor=white&style=flat-square)](https://collective.github.io/collective-multiworkflow/storybook/)
@@ -25,7 +26,7 @@
 
 </div>
 
-Assign additional workflows to content types through behaviors, with full support in plone.restapi and Volto.
+Assign additional workflows to content types through behaviors, with full support in plone.restapi, Volto, and Plone Aurora.
 
 ## What it does 📋
 
@@ -72,7 +73,7 @@ Full documentation lives in [`docs/`](./docs) and is published at [collective.gi
 
 ## Install in your project 🔧
 
-Both packages are installed separately. The backend one is enough on its own; the frontend one requires it.
+Install the backend package, and the add-on of the frontend your site runs: Volto or Plone Aurora. The backend one is enough on its own; each frontend one requires it.
 
 ### Backend
 
@@ -84,7 +85,7 @@ uv add collective.multiworkflow
 
 Then install **Multi-Workflow Support for Plone** from the add-ons control panel.
 
-### Frontend
+### Volto
 
 Requires Volto 18 and above.
 
@@ -101,6 +102,20 @@ Add `@plone-collective/volto-multiworkflow` to your `package.json`.
 
 > [!IMPORTANT]
 > Adding the package to `dependencies` without listing it under `addons` installs the code but never registers it, so nothing is rendered.
+
+### Plone Aurora
+
+Requires Plone Aurora with `@plone/cmsui`.
+
+Add `@plone-collective/aurora-multiworkflow` to the dependencies of your Plone Aurora app, then list it in its `registry.config.ts`, after `@plone/cmsui`: it replaces the CMS UI's history route.
+
+```ts
+import { addons } from '@plone/aurora/registry.config';
+
+addons.push('@plone-collective/aurora-multiworkflow');
+
+export { addons };
+```
 
 ## Quick Start 🏁
 
@@ -151,15 +166,21 @@ Add `@plone-collective/volto-multiworkflow` to your `package.json`.
     make volto-start
     ```
 
+4.  Or, instead, start Plone Aurora at http://localhost:3100/.
+
+    ```shell
+    make aurora-start
+    ```
+
 Voila! Your Plone site should be live and kicking! 🎉
 
 ### Local Stack Deployment 📦
 
 Deploy a local Docker Compose environment that includes the following.
 
-- Docker images for the backend and Volto 🖼️
+- Docker images for the backend, Volto, and Plone Aurora 🖼️
 - A stack with a Traefik router and a ZEO database 🗃️
-- Accessible at [http://collective-multiworkflow.localhost](http://collective-multiworkflow.localhost) 🌐
+- Volto at [http://collective-multiworkflow.localhost](http://collective-multiworkflow.localhost), and Plone Aurora at [http://aurora.collective-multiworkflow.localhost](http://aurora.collective-multiworkflow.localhost) 🌐
 
 Run the following commands in a shell session.
 
@@ -178,8 +199,11 @@ This is a [repoplone](https://github.com/plone/repoplone) monorepo: `repository.
 | --- | --- |
 | `packages/collective-multiworkflow/` | The Plone add-on `collective.multiworkflow`, plus its test suite |
 | `packages/volto-multiworkflow/` | The Volto add-on `@plone-collective/volto-multiworkflow`, plus its Storybook stories |
+| `packages/aurora-multiworkflow/` | The Plone Aurora add-on `@plone-collective/aurora-multiworkflow`, plus its Storybook stories |
+| `packages/multiworkflow/` | The frontend core `@plone-collective/multiworkflow`: the types and helpers both add-ons build on |
 | `backend/` | The backend app: `demo`, a Plone project that installs the add-on, and builds the backend image |
 | `volto/` | The Volto app that develops the Volto add-on, runs its acceptance tests, and builds the Volto image |
+| `aurora/` | The Plone Aurora app that develops the Aurora add-on, runs its acceptance tests, builds the Aurora image, and holds the repository's Storybook |
 | `docs/` | The Sphinx documentation published at [collective.github.io/collective-multiworkflow](https://collective.github.io/collective-multiworkflow/) |
 
 The virtual environment of the backend app, which the documentation shares, is `.venv` at the root of the repository.
@@ -247,18 +271,20 @@ make i18n
 
 ## Packages 📦
 
-This repository holds two packages, released together and each under its own license.
+This repository holds four packages, released together and each under its own license.
 
 | Package | Location | Registry | License |
 | ------- | -------- | -------- | ------- |
 | `collective.multiworkflow` | [packages/collective-multiworkflow/](./packages/collective-multiworkflow/) | [PyPI](https://pypi.org/project/collective.multiworkflow/) | GPL-2.0-only |
 | `@plone-collective/volto-multiworkflow` | [packages/volto-multiworkflow/](./packages/volto-multiworkflow/) | [npm](https://www.npmjs.com/package/@plone-collective/volto-multiworkflow) | MIT |
+| `@plone-collective/aurora-multiworkflow` | [packages/aurora-multiworkflow/](./packages/aurora-multiworkflow/) | [npm](https://www.npmjs.com/package/@plone-collective/aurora-multiworkflow) | MIT |
+| `@plone-collective/multiworkflow` | [packages/multiworkflow/](./packages/multiworkflow/) | [npm](https://www.npmjs.com/package/@plone-collective/multiworkflow) | MIT |
 
-The backend package is usable on its own: it needs no frontend to append workflows, index their states, or serve them over the REST API. The frontend package requires the backend, because everything it renders comes from the `chain` key that backend adds to the `@workflow` payload.
+The backend package is usable on its own: it needs no frontend to append workflows, index their states, or serve them over the REST API. The frontend add-ons require the backend, because everything they render comes from the `chain` key that backend adds to the `@workflow` payload. Both build on the frontend core, which has no dependency on a frontend.
 
 ### Releases 🚢
 
-Both packages share one version, in `version.txt`, written the Python way for the backend add-on (such as `1.0.0a3`) and the npm way for the Volto add-on (`1.0.0-alpha.3`).
+The packages share one version, in `version.txt`, written the Python way for the backend add-on (such as `1.0.0a3`) and the npm way for the others (`1.0.0-alpha.3`).
 A maintainer cuts a release with [repoplone](https://github.com/plone/repoplone), which sets that version in every package, builds the changelogs from the news fragments, tags the release and creates it on GitHub:
 
 ```shell
@@ -266,7 +292,7 @@ uvx repoplone@2.0.0a5 release --dry-run a   # the next alpha, without committing
 uvx repoplone@2.0.0a5 release a
 ```
 
-Publishing the GitHub release runs the `release.yml` workflow, which publishes `collective.multiworkflow` to PyPI and `@plone-collective/volto-multiworkflow` to npm.
+Publishing the GitHub release runs the `release.yml` workflow, which publishes `collective.multiworkflow` to PyPI, and the core and both frontend add-ons to npm, the core first.
 Both registries use trusted publishing: each package needs a trusted publisher for this repository, the `release.yml` workflow and the `release` environment.
 A pre-release goes to the npm dist-tag named after it, such as `alpha`.
 

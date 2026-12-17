@@ -31,7 +31,9 @@
   },
   "addons": [],
   "theme": "",
-  "dependencies": {},
+  "dependencies": {
+    "@plone-collective/multiworkflow": "workspace:^"
+  },
   "peerDependencies": {
     "lodash": "^4.17.21",
     "react": "^18.2.0",

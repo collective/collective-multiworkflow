@@ -24,6 +24,7 @@ zcml
 catalog
 rest-api
 volto
+aurora
 profiles
 compatibility
 ```
@@ -66,6 +67,13 @@ The additions to the `@workflow` and `@history` endpoints, with generated reques
 The components, helpers, actions, and types the Volto add-on exports.
 ````
 
+````{grid-item-card} Plone Aurora add-on
+:link: aurora
+:link-type: doc
+
+The routes, slot, and components the Plone Aurora add-on registers and exports.
+````
+
 ````{grid-item-card} Profiles
 :link: profiles
 :link-type: doc
@@ -77,6 +85,6 @@ The GenericSetup profiles this package ships, and what each one applies.
 :link: compatibility
 :link-type: doc
 
-The release status, the Plone, Python, and Volto versions tested, Classic UI, and the changelogs.
+The release status, the Plone, Python, Volto, and Plone Aurora versions tested, Classic UI, and the changelogs.
 ````
 `````

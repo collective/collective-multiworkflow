@@ -1,0 +1,43 @@
+/*
+ * The styles of the add-on's components in the pages of Plone Aurora. They
+ * use the tokens of the theme, with fallbacks for a page without one. The
+ * toolbar menu renders in the toolbar's shadow root, and takes the styles of
+ * the toolbar's More menu instead.
+ */
+@layer plone-components {
+  .multiworkflow-state-badge {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid currentcolor;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    white-space: nowrap;
+  }
+
+  .multiworkflow-history {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: 1.5rem;
+  }
+
+  .multiworkflow-history th,
+  .multiworkflow-history td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--quanta-smoke, #e5e7eb);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .multiworkflow-history th {
+    font-weight: 600;
+  }
+
+  .multiworkflow-history-state {
+    color: var(--quanta-iron, #4b5563);
+  }
+
+  .multiworkflow-history-empty {
+    margin-block: 1.5rem;
+  }
+}

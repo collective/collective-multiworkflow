@@ -1,0 +1,1 @@
+Add the Aurora add-on: a toolbar menu with the state and the transitions of each additional workflow of a content item, a history at `/@@history` that names the workflow of each entry, and a `StateBadge` component for listings. @ericof

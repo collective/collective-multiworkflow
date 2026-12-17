@@ -14,6 +14,7 @@ import type { ComponentType, MouseEvent } from 'react';
 import type { DropdownItemProps } from 'semantic-ui-react';
 
 import VoltoFormattedDate from '@plone/volto/components/theme/FormattedDate/FormattedDate';
+import { formatStateChange } from '@plone-collective/multiworkflow';
 import type { HistoryEntry } from '../../types';
 
 /**
@@ -72,10 +73,11 @@ export default function HistoryRow({
         )) || (
           <span>
             {entry.transition_title}
+            {/* collective.multiworkflow: a workflow's first entry comes from no
+                state, whether or not it carries an action. */}
             {entry.type === 'workflow' &&
-              ` (${entry.action ? `${entry.prev_state_title} → ` : ''}${
-                entry.state_title
-              })`}
+              formatStateChange(entry) &&
+              ` (${formatStateChange(entry)})`}
           </span>
         )}
       </Table.Cell>

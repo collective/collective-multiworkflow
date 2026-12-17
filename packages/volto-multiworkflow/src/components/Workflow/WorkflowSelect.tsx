@@ -69,6 +69,9 @@ export default function WorkflowSelect({
     <FormFieldWrapper id={id} title={title} {...props}>
       <Select
         name={id}
+        // FormFieldWrapper's label points at `field-<id>`: giving the input
+        // that id is what names the selector for assistive technology.
+        inputId={`field-${id}`}
         className="react-select-container"
         classNamePrefix="react-select"
         isDisabled={isDisabled}

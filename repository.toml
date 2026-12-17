@@ -29,6 +29,12 @@ type = "node-volto"
 path = "volto"
 changelog_package = "@plone-collective/volto-multiworkflow"
 
+[[app]]
+name = "aurora"
+type = "node-aurora"
+path = "aurora"
+changelog_package = "@plone-collective/aurora-multiworkflow"
+
 # The packages, each in packages/, and the apps that install them
 [[package]]
 type = "python-plone"
@@ -67,6 +73,41 @@ mode = "trusted"
 [[package.media]]
 url = "https://raw.githubusercontent.com/collective/collective-multiworkflow/main/docs/docs/_static/tutorials/workflow-menu.png"
 caption = "The workflow control of the Volto toolbar, with the publication state and an additional membership workflow"
+
+[[package]]
+type = "node-aurora"
+name = "@plone-collective/aurora-multiworkflow"
+path = "packages/aurora-multiworkflow"
+code_path = "."
+changelog = "packages/aurora-multiworkflow/CHANGELOG.md"
+# The heading of the package in the repository changelog
+towncrier.section = "@plone-collective/aurora-multiworkflow"
+towncrier.settings = "packages/aurora-multiworkflow/towncrier.toml"
+apps = ["aurora"]
+
+[[package.media]]
+url = "https://raw.githubusercontent.com/collective/collective-multiworkflow/main/docs/docs/_static/tutorials/aurora-workflow-menu.png"
+caption = "The menu of the additional workflows in the toolbar of Plone Aurora, with the state of the membership workflow"
+
+[package.publishing]
+# Published by .github/workflows/release.yml, with trusted publishing (OIDC)
+mode = "trusted"
+
+# The frontend core, shared by the Volto and the Aurora add-ons
+[[package]]
+type = "node"
+name = "@plone-collective/multiworkflow"
+path = "packages/multiworkflow"
+code_path = "src"
+changelog = "packages/multiworkflow/CHANGELOG.md"
+# The heading of the package in the repository changelog
+towncrier.section = "@plone-collective/multiworkflow"
+towncrier.settings = "packages/multiworkflow/towncrier.toml"
+apps = ["volto", "aurora"]
+
+[package.publishing]
+# Published by .github/workflows/release.yml, with trusted publishing (OIDC)
+mode = "trusted"
 
 [cookieplone]
 template = "monorepo_addon"
