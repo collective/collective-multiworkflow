@@ -1,0 +1,1 @@
+Publish the packages from GitHub Actions with trusted publishing, reading them from `repository.toml` with the repoplone `packages` action. @ericof

@@ -162,3 +162,26 @@ make stack-create-site
 
 Volto then answers at `http://collective-multiworkflow.localhost`.
 `make stack-rm` removes the stack and its data.
+
+(contributing-release-label)=
+
+## 🚢 Release the packages
+
+Both packages share one version, in `version.txt`.
+A maintainer cuts a release with repoplone.
+
+```shell
+uvx repoplone@2.0.0a5 release --dry-run a
+uvx repoplone@2.0.0a5 release a
+```
+
+The first command shows the next alpha without committing, tagging, or publishing.
+The second sets the version in every package, builds the changelogs from the news fragments, tags the release, and creates it on GitHub.
+
+Publishing the GitHub release runs the `release.yml` workflow.
+It publishes `collective.multiworkflow` to PyPI and `@plone-collective/volto-multiworkflow` to npm.
+Both registries use trusted publishing for this repository, the `release.yml` workflow, and the `release` environment, so the workflow stores no token.
+A pre-release goes to the npm dist-tag named after it, such as `alpha`.
+
+To retry a release whose publishing failed, run the `release.yml` workflow by hand from `main`, with the tag of the release.
+It skips the versions already on a registry.
