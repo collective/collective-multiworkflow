@@ -1,0 +1,1 @@
+Stop tracing every backend Makefile command, and drop the redundant `corepack use` step from the Volto image build. @ericof
