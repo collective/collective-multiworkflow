@@ -12,7 +12,8 @@
  * a payload shape changes.
  */
 
-import { describe, expect, it } from 'vitest';
+import './voltoSettings';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import { StaticRouter } from 'react-router-dom';
@@ -24,6 +25,19 @@ import * as historyTable from '../components/History/HistoryTable.stories';
 import * as optionLabel from '../components/Workflow/OptionLabel.stories';
 import * as stateBadge from '../components/StateBadge/StateBadge.stories';
 import * as stateDot from '../components/Workflow/StateDot.stories';
+import * as workflow from '../components/Workflow/Workflow.stories';
+import * as workflowSelect from '../components/Workflow/WorkflowSelect.stories';
+
+// react-select reaches the workflow control through `injectLazyLibs`, which
+// loads it through the store in Volto. Volto's own tests mock it, and load
+// the libraries up front: so do these.
+vi.mock('@plone/volto/helpers/Loadable/Loadable');
+beforeAll(async () => {
+  const { __setLoadables } = (await import(
+    '@plone/volto/helpers/Loadable/Loadable'
+  )) as unknown as { __setLoadables: () => Promise<void> };
+  await __setLoadables();
+});
 
 /** The shape the story modules export, loosely typed for iteration. */
 interface StoryModule {
@@ -48,6 +62,8 @@ const modules: Array<[string, StoryModule]> = [
   ['OptionLabel', optionLabel as unknown as StoryModule],
   ['StateBadge', stateBadge as unknown as StoryModule],
   ['StateDot', stateDot as unknown as StoryModule],
+  ['Workflow', workflow as unknown as StoryModule],
+  ['WorkflowSelect', workflowSelect as unknown as StoryModule],
 ];
 
 /** Wrap in the providers `.storybook/preview.jsx` supplies to every story. */

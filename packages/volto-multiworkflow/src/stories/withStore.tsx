@@ -6,12 +6,18 @@
  * `state.intl.locale`, for instance. Rather than stub those components, the
  * stories hand them a store with just enough state in it.
  *
- * The store never changes: `dispatch` returns the action and notifies nobody,
+ * The slices a story gives never change: their reducers ignore every action,
  * which is what a story wants — the rendered output stays the one the fixture
- * describes, and a click cannot quietly navigate away from it.
+ * describes, and a click cannot quietly navigate away from it. The one slice
+ * that does change is Volto's `lazyLibraries`, so that `injectLazyLibs` can
+ * load react-select for the workflow control, as in Volto: it loads it with a
+ * thunk, so the store runs thunks too.
  */
 
 import { Provider } from 'react-redux';
+import { applyMiddleware, combineReducers, createStore } from 'redux';
+import type { Middleware } from 'redux';
+import lazyLibraries from '@plone/volto/reducers/lazyLibraries/lazyLibraries';
 import type { ComponentType, ReactElement } from 'react';
 import type { MultiWorkflowState } from '../types';
 
@@ -25,13 +31,23 @@ const baseState: StoryState = {
   intl: { locale: 'en', messages: {} },
 };
 
+/** Run a dispatched function, as `redux-thunk` does in Volto. */
+const thunk: Middleware = (store) => (next) => (action) =>
+  typeof action === 'function'
+    ? action(store.dispatch, store.getState)
+    : next(action);
+
 function makeStore(state: StoryState) {
-  return {
-    getState: () => state,
-    subscribe: () => () => {},
-    dispatch: (action: unknown) => action,
-    replaceReducer: () => {},
-  };
+  const fixed = Object.fromEntries(
+    Object.entries(state).map(([key, value]) => [
+      key,
+      (slice: unknown = value) => slice,
+    ]),
+  );
+  return createStore(
+    combineReducers({ ...fixed, lazyLibraries }),
+    applyMiddleware(thunk),
+  );
 }
 
 /**
@@ -43,7 +59,6 @@ export function withStore(state: StoryState = {}) {
   return function StoreDecorator(Story: ComponentType): ReactElement {
     const store = makeStore({ ...baseState, ...state });
     return (
-      // The fake store satisfies the parts of the API the components use.
       <Provider store={store as never}>
         <Story />
       </Provider>

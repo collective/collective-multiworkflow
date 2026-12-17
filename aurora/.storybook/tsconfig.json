@@ -11,7 +11,8 @@
     "*.tsx",
     "../../packages/aurora-multiworkflow/.storybook/*.ts",
     "../../packages/aurora-multiworkflow/.storybook/*.tsx",
-    "../../packages/aurora-multiworkflow/**/*.stories.tsx"
+    "../../packages/aurora-multiworkflow/**/*.stories.tsx",
+    "../../packages/aurora-multiworkflow/types/*.d.ts"
   ],
   "exclude": ["../../packages/*/node_modules"],
   "compilerOptions": {

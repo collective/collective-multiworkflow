@@ -13,11 +13,19 @@ const server = {
 };
 
 const alias = {
+  // The containers import the add-on's modules by its name, as Volto's
+  // webpack resolves them.
+  '@plone-collective/volto-multiworkflow': path.resolve(__dirname, 'src'),
   '@plone/volto': path.resolve(
     __dirname,
     '../../volto/core/packages/volto/src',
   ),
 };
+
+// One copy of the libraries that carry a React context: Volto's components,
+// from `volto/core`, and this package's tests share the store, the intl and
+// React itself.
+const dedupe = ['react', 'react-dom', 'react-redux', 'react-intl', 'redux'];
 
 // Volto's config declares one Vitest project for Volto and one for
 // volto-slate, with roots relative to Volto. Keep the Volto project only, run
@@ -34,6 +42,7 @@ const test = voltoProjects
           resolve: {
             ...voltoProjects[0].resolve,
             alias: { ...voltoProjects[0].resolve?.alias, ...alias },
+            dedupe,
           },
           test: { ...voltoProjects[0].test, root: __dirname },
         },
@@ -47,6 +56,7 @@ export default defineConfig({
   resolve: {
     ...voltoVitestConfig.resolve,
     alias: { ...voltoVitestConfig.resolve?.alias, ...alias },
+    dedupe,
   },
   test,
 });

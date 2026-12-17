@@ -38,6 +38,25 @@ async function openWorkflowMenu(page: Page) {
   return page.getByRole('menu', { name: 'Additional workflows' });
 }
 
+/**
+ * Wait for the menu to show a workflow in a state, reopening it as needed.
+ *
+ * After a transition the toolbar reloads the chain and renders again: a click
+ * landing before that render opens a menu the render then closes, so a single
+ * click is not enough on a slow machine.
+ */
+async function expectWorkflowState(page: Page, name: string) {
+  const menu = page.getByRole('menu', { name: 'Additional workflows' });
+  await expect(async () => {
+    if (!(await menu.isVisible())) {
+      await page.getByRole('button', { name: 'Additional workflows' }).click();
+    }
+    await expect(page.getByRole('menuitem', { name })).toBeVisible({
+      timeout: 1_000,
+    });
+  }).toPass();
+}
+
 test.describe('Additional workflows', () => {
   test.beforeEach(async ({ page, request }) => {
     await createContent(request, {
@@ -85,10 +104,7 @@ test.describe('Additional workflows', () => {
     await page.getByRole('menuitem', { name: 'Activate' }).click();
 
     // The menu reloads the chain after the transition.
-    await openWorkflowMenu(page);
-    await expect(
-      page.getByRole('menuitem', { name: 'Membership Active' }),
-    ).toBeVisible();
+    await expectWorkflowState(page, 'Membership Active');
     expect(await statesOf(request, 'erica-ortegas')).toEqual({
       simple_publication_workflow: 'private',
       [MEMBERSHIP]: 'active',
@@ -113,10 +129,7 @@ test.describe('Additional workflows', () => {
     await openWorkflowMenu(page);
     await page.getByRole('menuitem', { name: 'Membership Pending' }).click();
     await page.getByRole('menuitem', { name: 'Activate' }).click();
-    await openWorkflowMenu(page);
-    await expect(
-      page.getByRole('menuitem', { name: 'Membership Active' }),
-    ).toBeVisible();
+    await expectWorkflowState(page, 'Membership Active');
 
     await page.goto('/@@history/erica-ortegas');
     await expect(

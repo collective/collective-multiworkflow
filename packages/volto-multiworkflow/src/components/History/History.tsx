@@ -99,7 +99,10 @@ const messages = defineMessages({
   },
 });
 
-const History = (props: HistoryProps) => {
+/**
+ * The view itself, without `asyncConnect`: the tests render it with a store.
+ */
+export const History = (props: HistoryProps) => {
   const { staticContext } = props;
   const isClient = useClient();
   const dispatch = useDispatch();

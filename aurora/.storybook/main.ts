@@ -22,6 +22,11 @@ const config: StorybookConfig = {
       files: '**/*.stories.@(ts|tsx)',
       titlePrefix: 'Aurora add-on',
     },
+    {
+      directory: '../../packages/aurora-multiworkflow/routes',
+      files: '**/*.stories.@(ts|tsx)',
+      titlePrefix: 'Aurora add-on',
+    },
   ],
   addons: [
     {
