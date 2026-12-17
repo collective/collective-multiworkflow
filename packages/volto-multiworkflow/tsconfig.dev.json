@@ -1,0 +1,26 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitAny": false,
+    "paths": {
+      "react": [
+        "./node_modules/@types/react"
+      ],
+      "react/*": [
+        "./node_modules/@types/react/*"
+      ],
+      "@plone/volto/*": [
+        "../../volto/core/packages/volto/src/*"
+      ],
+      "@plone-collective/volto-multiworkflow/*": [
+        "./src/*"
+      ],
+      "*": [
+        "./node_modules/*",
+        "../../volto/core/packages/volto/node_modules/*",
+        "../../volto/core/packages/volto/node_modules/@types/*"
+      ]
+    }
+  }
+}

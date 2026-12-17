@@ -145,10 +145,10 @@ Add `@plone-collective/volto-multiworkflow` to your `package.json`.
     make backend-start
     ```
 
-3.  In a new shell session, start the frontend at http://localhost:3000/.
+3.  In a new shell session, start Volto at http://localhost:3000/.
 
     ```shell
-    make frontend-start
+    make volto-start
     ```
 
 Voila! Your Plone site should be live and kicking! 🎉
@@ -157,31 +157,37 @@ Voila! Your Plone site should be live and kicking! 🎉
 
 Deploy a local Docker Compose environment that includes the following.
 
-- Docker images for Backend and Frontend 🖼️
-- A stack with a Traefik router and a PostgreSQL database 🗃️
+- Docker images for the backend and Volto 🖼️
+- A stack with a Traefik router and a ZEO database 🗃️
 - Accessible at [http://collective-multiworkflow.localhost](http://collective-multiworkflow.localhost) 🌐
 
 Run the following commands in a shell session.
 
 ```shell
-make stack-create-site
 make stack-start
+make stack-create-site
 ```
 
 And... you're all set! Your Plone site is up and running locally! 🚀
 
 ## Project structure 🏗️
 
-This monorepo consists of the following distinct sections:
+This is a [repoplone](https://github.com/plone/repoplone) monorepo: `repository.toml` lists its apps and packages.
 
-- **backend**: The Plone add-on `collective.multiworkflow`, installed with uv, plus its test suite.
-- **frontend**: The Volto add-on `@plone-collective/volto-multiworkflow`, plus its Storybook stories.
-- **docs**: The Sphinx documentation published at [collective.github.io/collective-multiworkflow](https://collective.github.io/collective-multiworkflow/).
+| Folder | Holds |
+| --- | --- |
+| `packages/collective-multiworkflow/` | The Plone add-on `collective.multiworkflow`, plus its test suite |
+| `packages/volto-multiworkflow/` | The Volto add-on `@plone-collective/volto-multiworkflow`, plus its Storybook stories |
+| `backend/` | The backend app: `demo`, a Plone project that installs the add-on, and builds the backend image |
+| `volto/` | The Volto app that develops the Volto add-on, runs its acceptance tests, and builds the Volto image |
+| `docs/` | The Sphinx documentation published at [collective.github.io/collective-multiworkflow](https://collective.github.io/collective-multiworkflow/) |
+
+The virtual environment of the backend app, which the documentation shares, is `.venv` at the root of the repository.
 
 ### Why this structure? 🤔
 
 - Both halves of the add-on live together, so a change to the REST API payload and the change to the component that reads it are one commit.
-- GitHub Workflows are triggered per section, so a documentation change does not rebuild the frontend (refer to .github/workflows).
+- GitHub Workflows are triggered per app, so a documentation change does not rebuild the frontend (refer to .github/workflows).
 - The documentation can generate its API reference from the backend source and its REST examples from the backend test suite, because both are in the same checkout.
 
 ## Code quality assurance 🧐
@@ -202,13 +208,13 @@ make format
 
 | Section | Tool | Description | Configuration |
 | --- | --- | --- | --- |
-| backend | Ruff | Python code formatting, imports sorting  | [`backend/pyproject.toml`](./backend/pyproject.toml) |
+| backend | Ruff | Python code formatting, imports sorting  | [`packages/collective-multiworkflow/pyproject.toml`](./packages/collective-multiworkflow/pyproject.toml) |
 | backend | `zpretty` | XML and ZCML formatting  | -- |
-| frontend | ESLint | Fixes most common frontend issues | [`frontend/.eslintrc.js`](./frontend/.eslintrc.js) |
-| frontend | prettier | Format JS and Typescript code  | [`frontend/.prettierrc`](./frontend/.prettierrc) |
-| frontend | Stylelint | Format Styles (css, less, sass)  | [`frontend/.stylelintrc`](./frontend/.stylelintrc) |
+| volto | ESLint | Fixes most common frontend issues | [`volto/.eslintrc.js`](./volto/.eslintrc.js) |
+| volto | prettier | Format JS and Typescript code  | [`.prettierrc`](./.prettierrc) |
+| volto | Stylelint | Format Styles (css, less, sass)  | [`volto/.stylelintrc`](./volto/.stylelintrc) |
 
-Formatters can also be run within the `backend` or `frontend` folders.
+Formatters can also be run within the `backend` or `volto` folders.
 
 ### Linting the codebase
 or `lint`:
@@ -219,15 +225,17 @@ make lint
 
 | Section | Tool | Description | Configuration |
 | --- | --- | --- | --- |
-| backend | Ruff | Checks code formatting, imports sorting  | [`backend/pyproject.toml`](./backend/pyproject.toml) |
+| backend | Ruff | Checks code formatting, imports sorting  | [`packages/collective-multiworkflow/pyproject.toml`](./packages/collective-multiworkflow/pyproject.toml) |
 | backend | Pyroma | Checks Python package metadata  | -- |
 | backend | check-python-versions | Checks Python version information  | -- |
 | backend | `zpretty` | Checks XML and ZCML formatting  | -- |
-| frontend | ESLint | Checks JS / Typescript lint | [`frontend/.eslintrc.js`](./frontend/.eslintrc.js) |
-| frontend | prettier | Check JS / Typescript formatting  | [`frontend/.prettierrc`](./frontend/.prettierrc) |
-| frontend | Stylelint | Check Styles (css, less, sass) formatting  | [`frontend/.stylelintrc`](./frontend/.stylelintrc) |
+| volto | ESLint | Checks JS / Typescript lint | [`volto/.eslintrc.js`](./volto/.eslintrc.js) |
+| volto | prettier | Check JS / Typescript formatting  | [`.prettierrc`](./.prettierrc) |
+| volto | Stylelint | Check Styles (css, less, sass) formatting  | [`volto/.stylelintrc`](./volto/.stylelintrc) |
+| volto | TypeScript | Checks the types of the Volto add-on | [`packages/volto-multiworkflow/tsconfig.dev.json`](./packages/volto-multiworkflow/tsconfig.dev.json) |
 
-Linters can be run individually within the `backend` or `frontend` folders.
+Linters can be run individually within the `backend` or `volto` folders.
+`make -C backend typecheck` checks the type annotations of the backend with mypy.
 
 ## Internationalization 🌐
 
@@ -243,8 +251,8 @@ This repository holds two packages, released separately and each under its own l
 
 | Package | Location | Registry | License |
 | ------- | -------- | -------- | ------- |
-| `collective.multiworkflow` | [backend/](./backend/) | [PyPI](https://pypi.org/project/collective.multiworkflow/) | GPL-2.0-only |
-| `@plone-collective/volto-multiworkflow` | [frontend/](./frontend/) | [npm](https://www.npmjs.com/package/@plone-collective/volto-multiworkflow) | MIT |
+| `collective.multiworkflow` | [packages/collective-multiworkflow/](./packages/collective-multiworkflow/) | [PyPI](https://pypi.org/project/collective.multiworkflow/) | GPL-2.0-only |
+| `@plone-collective/volto-multiworkflow` | [packages/volto-multiworkflow/](./packages/volto-multiworkflow/) | [npm](https://www.npmjs.com/package/@plone-collective/volto-multiworkflow) | MIT |
 
 The backend package is usable on its own: it needs no frontend to append workflows, index their states, or serve them over the REST API. The frontend package requires the backend, because everything it renders comes from the `chain` key that backend adds to the `@workflow` payload.
 

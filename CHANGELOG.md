@@ -9,7 +9,7 @@
 <!-- towncrier release notes start -->
 ## 1.0.0a2 (2026-09-13)
 
-### Backend
+### collective.multiworkflow
 
 
 #### Feature
@@ -38,7 +38,7 @@
 
 
 
-### Frontend
+### @plone-collective/volto-multiworkflow
 
 
 #### Feature
@@ -93,7 +93,7 @@
 
 ## 1.0.0a1 (2026-08-14)
 
-### Backend
+### collective.multiworkflow
 
 
 #### Feature
@@ -107,7 +107,7 @@
 
 
 
-### Frontend
+### @plone-collective/volto-multiworkflow
 
 
 #### Feature

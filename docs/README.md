@@ -15,9 +15,9 @@ docs/
 │   ├── how-to-guides/   task-oriented
 │   ├── concepts/        understanding-oriented
 │   └── reference/       information-oriented
+├── scripts/       the generator of the screenshots
 ├── styles/        Vale styles and the project vocabulary
-├── Makefile       every command below
-└── pyproject.toml documentation dependencies
+└── Makefile       every command below
 ```
 
 The four content directories are the quadrants of the [Diátaxis](https://diataxis.fr/) framework.
@@ -31,7 +31,9 @@ Each page belongs to exactly one of them: a page that both teaches and describes
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-Everything else is installed on first use by the Makefile.
+The documentation has no environment of its own.
+It builds with the virtual environment of the backend app, `.venv` at the root of the repository, where `make install` adds the `docs` extra of `backend/pyproject.toml`.
+Everything is installed on first use by the Makefile.
 
 ## Build and preview
 
@@ -65,11 +67,11 @@ Add a term there only when it is genuinely a term — a misspelling is not a voc
 Two parts of the documentation are generated, and neither should be edited by hand.
 
 **The Python API reference** under `docs/reference/api/` is `automodule` and nothing else.
-It renders the docstrings in `backend/src/collective/multiworkflow/`, so the docstrings are where an API description belongs.
-`pyproject.toml` installs the backend package as an **editable** dependency, which is what lets autodoc follow the working tree instead of a stale snapshot.
+It renders the docstrings in `packages/collective-multiworkflow/src/collective/multiworkflow/`, so the docstrings are where an API description belongs.
+The backend app installs the add-on as an **editable** package, which is what lets autodoc follow the working tree instead of a stale snapshot.
 
-**The REST API examples** in `docs/reference/rest-api.md` are the `.req` and `.resp` files under `backend/tests/docs/http-examples/`, written by the backend test suite.
-Regenerate them with `uv run pytest tests/docs` from the `backend` directory.
+**The REST API examples** in `docs/reference/rest-api.md` are the `.req` and `.resp` files under `packages/collective-multiworkflow/tests/docs/http-examples/`, written by the test suite of the add-on.
+Regenerate them with `make -C backend test-addon` from the root of the repository.
 A payload that changes shape therefore fails the backend suite rather than quietly outdating this documentation.
 
 ## Writing conventions
@@ -97,14 +99,14 @@ These follow [Plone's guide for documentation authors](https://6.docs.plone.org/
 
 ## Publishing
 
-The site is deployed to GitHub Pages on every push to `main` that touches the documentation or the frontend.
+The site is deployed to GitHub Pages on every push to `main` that touches the documentation, the packages, or the apps.
 
-The documentation is published at the root, and Storybook under `/storybook/`, as one artifact — see `.github/workflows/tmp-docs-publish.yml`.
+The documentation is published at the root, and the Storybook of the Volto add-on under `/storybook/`, as one artifact — see `.github/workflows/docs-publish.yml`.
 Both halves are rebuilt together on purpose: deploying one without the other would let the two drift apart.
 
 > [!NOTE]
-> `make clean` removes the build directory **and** the virtual environment.
-> Use it when dependencies change; the next command reinstalls everything.
+> `make clean` removes the build directory only.
+> The virtual environment belongs to the backend app: `make -C ../backend clean` removes it.
 
 ## Credits and acknowledgements 🙏
 

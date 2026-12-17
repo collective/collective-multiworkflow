@@ -1,3 +1,5 @@
+spec_version = "2"
+
 [repository]
 name = "collective-multiworkflow"
 changelog = "CHANGELOG.md"
@@ -5,28 +7,58 @@ version = "version.txt"
 version_format = "semver"
 container_images_prefix = "ghcr.io/collective/collective-multiworkflow"
 compose = ["docker-compose.yml"]
+description = "Assign additional workflows to content types through behaviors, with full support in plone.restapi and Volto."
+documentation_url = "https://collective.github.io/collective-multiworkflow/"
+keywords = ["plone", "volto", "volto-addon", "workflow", "behavior", "plone.restapi"]
 
 [repository.towncrier]
+# The heading of the repository itself in CHANGELOG.md
 section = "Project"
 settings = "towncrier.toml"
 
-[backend.package]
-name = "collective.multiworkflow"
+# The apps that develop the packages and build the images
+[[app]]
+name = "backend"
+type = "python-plone"
 path = "backend"
-code_path = "src/collective/multiworkflow"
-changelog = "backend/CHANGELOG.md"
-towncrier_settings = "backend/pyproject.toml"
-base_package = "Products.CMFPlone"
-publish = true
+changelog_package = "collective.multiworkflow"
 
-[frontend.package]
+[[app]]
+name = "volto"
+type = "node-volto"
+path = "volto"
+changelog_package = "@plone-collective/volto-multiworkflow"
+
+# The packages, each in packages/, and the apps that install them
+[[package]]
+type = "python-plone"
+name = "collective.multiworkflow"
+path = "packages/collective-multiworkflow"
+code_path = "src/collective/multiworkflow"
+changelog = "packages/collective-multiworkflow/CHANGELOG.md"
+# The heading of the package in the repository changelog
+towncrier.section = "collective.multiworkflow"
+towncrier.settings = "packages/collective-multiworkflow/pyproject.toml"
+apps = ["backend"]
+
+[[package.media]]
+url = "https://raw.githubusercontent.com/collective/collective-multiworkflow/main/docs/docs/_static/tutorials/history.png"
+caption = "The history of a content item, each entry attributed to the workflow that recorded it"
+
+[[package]]
+type = "node-volto"
 name = "@plone-collective/volto-multiworkflow"
-path = "frontend/packages/volto-multiworkflow"
+path = "packages/volto-multiworkflow"
 code_path = "src"
-changelog = "frontend/packages/volto-multiworkflow/CHANGELOG.md"
-towncrier_settings = "frontend/packages/volto-multiworkflow/towncrier.toml"
-base_package = "@plone/volto"
-publish = true
+changelog = "packages/volto-multiworkflow/CHANGELOG.md"
+# The heading of the package in the repository changelog
+towncrier.section = "@plone-collective/volto-multiworkflow"
+towncrier.settings = "packages/volto-multiworkflow/towncrier.toml"
+apps = ["volto"]
+
+[[package.media]]
+url = "https://raw.githubusercontent.com/collective/collective-multiworkflow/main/docs/docs/_static/tutorials/workflow-menu.png"
+caption = "The workflow control of the Volto toolbar, with the publication state and an additional membership workflow"
 
 [cookieplone]
 template = "monorepo_addon"

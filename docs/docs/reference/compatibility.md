@@ -72,10 +72,10 @@ Classic UI keeps working on content with additional workflows, but it has no not
 - The **State** menu lists the transitions of every workflow in the chain in one flat list.
 - The history viewlet shows the history of the publication workflow alone.
 
-The test suite asserts both, in `backend/tests/classicui/test_classic_ui.py`.
+The test suite asserts both, in `packages/collective-multiworkflow/tests/classicui/test_classic_ui.py`.
 
 ## Changelogs
 
 - [Repository changelog](https://github.com/collective/collective-multiworkflow/blob/main/CHANGELOG.md), covering both packages.
-- [`collective.multiworkflow` changelog](https://github.com/collective/collective-multiworkflow/blob/main/backend/CHANGELOG.md).
-- [`@plone-collective/volto-multiworkflow` changelog](https://github.com/collective/collective-multiworkflow/blob/main/frontend/packages/volto-multiworkflow/CHANGELOG.md).
+- [`collective.multiworkflow` changelog](https://github.com/collective/collective-multiworkflow/blob/main/packages/collective-multiworkflow/CHANGELOG.md).
+- [`@plone-collective/volto-multiworkflow` changelog](https://github.com/collective/collective-multiworkflow/blob/main/packages/volto-multiworkflow/CHANGELOG.md).

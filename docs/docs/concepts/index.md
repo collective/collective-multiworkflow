@@ -35,7 +35,7 @@ when-to-use
 :link-type: doc
 
 What a chain is, why chains were impractical before, and what this package changes.
-+++
+
 Start here.
 ````
 

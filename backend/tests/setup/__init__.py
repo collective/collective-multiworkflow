@@ -1,1 +1,3 @@
-"""Tests for installing and uninstalling the add-on."""
+"""Tests for installing the demo project."""
+
+DEFAULT_PROFILE = "demo:default"
