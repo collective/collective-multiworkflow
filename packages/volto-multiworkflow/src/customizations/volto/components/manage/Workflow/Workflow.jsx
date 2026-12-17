@@ -1,5 +1,5 @@
 /**
- * SHADOWED from @plone/volto 19.3.0
+ * SHADOWED from @plone/volto 19.8.3
  * `src/components/manage/Workflow/Workflow.jsx`.
  *
  * Kept deliberately close to upstream so a Volto upgrade is a small diff:

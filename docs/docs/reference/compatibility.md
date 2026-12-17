@@ -34,7 +34,7 @@ The backend test suite runs for every combination below, against the latest rele
 | Plone | Python 3.11 | Python 3.12 | Python 3.13 | Python 3.14 |
 |---|---|---|---|---|
 | 6.2 | Tested | Tested | Tested | Tested |
-| 6.1 | Tested | Tested | Tested | Tested |
+| 6.1 | Tested | Tested | Tested | Not tested: Plone 6.1 supports Python up to 3.13 |
 
 The matrix is defined in [`.github/workflows/backend.yml`](https://github.com/collective/collective-multiworkflow/blob/main/.github/workflows/backend.yml).
 
@@ -49,7 +49,7 @@ Code analysis, internationalization checks, and unit tests for the frontend run 
 
 | Dependency | Version |
 |---|---|
-| Volto | 19.3.0 |
+| Volto | 19.8.3 |
 | Node.js | 24 |
 | React | 18, as a peer dependency |
 

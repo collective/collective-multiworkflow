@@ -28,7 +28,7 @@ mw_api.get_states(member)
 {'simple_publication_workflow': 'published', 'membership_workflow': 'active'}
 ```
 
-**Status:** alpha, tested with Plone 6.1 and 6.2, and with Volto 19.3.0.
+**Status:** alpha, tested with Plone 6.1 and 6.2, and with Volto 19.8.3.
 {doc}`reference/compatibility` has the full matrix and links to the changelogs.
 
 ```{warning}
