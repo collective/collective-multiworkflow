@@ -247,7 +247,7 @@ make i18n
 
 ## Packages 📦
 
-This repository holds two packages, released separately and each under its own license.
+This repository holds two packages, released together and each under its own license.
 
 | Package | Location | Registry | License |
 | ------- | -------- | -------- | ------- |
@@ -255,6 +255,20 @@ This repository holds two packages, released separately and each under its own l
 | `@plone-collective/volto-multiworkflow` | [packages/volto-multiworkflow/](./packages/volto-multiworkflow/) | [npm](https://www.npmjs.com/package/@plone-collective/volto-multiworkflow) | MIT |
 
 The backend package is usable on its own: it needs no frontend to append workflows, index their states, or serve them over the REST API. The frontend package requires the backend, because everything it renders comes from the `chain` key that backend adds to the `@workflow` payload.
+
+### Releases 🚢
+
+Both packages share one version, in `version.txt`, written the Python way for the backend add-on (such as `1.0.0a3`) and the npm way for the Volto add-on (`1.0.0-alpha.3`).
+A maintainer cuts a release with [repoplone](https://github.com/plone/repoplone), which sets that version in every package, builds the changelogs from the news fragments, tags the release and creates it on GitHub:
+
+```shell
+uvx repoplone@2.0.0a5 release --dry-run a   # the next alpha, without committing, tagging or publishing
+uvx repoplone@2.0.0a5 release a
+```
+
+Publishing the GitHub release runs the `release.yml` workflow, which publishes `collective.multiworkflow` to PyPI and `@plone-collective/volto-multiworkflow` to npm.
+Both registries use trusted publishing: each package needs a trusted publisher for this repository, the `release.yml` workflow and the `release` environment.
+A pre-release goes to the npm dist-tag named after it, such as `alpha`.
 
 ## Credits and acknowledgements 🙏
 

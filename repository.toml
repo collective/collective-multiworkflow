@@ -41,6 +41,10 @@ towncrier.section = "collective.multiworkflow"
 towncrier.settings = "packages/collective-multiworkflow/pyproject.toml"
 apps = ["backend"]
 
+[package.publishing]
+# Published by .github/workflows/release.yml, with trusted publishing (OIDC)
+mode = "trusted"
+
 [[package.media]]
 url = "https://raw.githubusercontent.com/collective/collective-multiworkflow/main/docs/docs/_static/tutorials/history.png"
 caption = "The history of a content item, each entry attributed to the workflow that recorded it"
@@ -55,6 +59,10 @@ changelog = "packages/volto-multiworkflow/CHANGELOG.md"
 towncrier.section = "@plone-collective/volto-multiworkflow"
 towncrier.settings = "packages/volto-multiworkflow/towncrier.toml"
 apps = ["volto"]
+
+[package.publishing]
+# Published by .github/workflows/release.yml, with trusted publishing (OIDC)
+mode = "trusted"
 
 [[package.media]]
 url = "https://raw.githubusercontent.com/collective/collective-multiworkflow/main/docs/docs/_static/tutorials/workflow-menu.png"
