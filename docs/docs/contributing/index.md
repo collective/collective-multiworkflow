@@ -195,8 +195,10 @@ The first command shows the next alpha without committing, tagging, or publishin
 The second sets the version in every package, builds the changelogs from the news fragments, tags the release, and creates it on GitHub.
 
 Publishing the GitHub release runs the `release.yml` workflow.
-It publishes `collective.multiworkflow` to PyPI, and the core and both frontend add-ons to npm, the core first.
+It builds all the packages first, then publishes `collective.multiworkflow` to PyPI, and the core and both frontend add-ons to npm, the core first.
 Both registries use trusted publishing for this repository, the `release.yml` workflow, and the `release` environment, so the workflow stores no token.
+A maintainer approves the release once, in that environment, after all the packages are built.
+That one approval covers every package.
 A pre-release goes to the npm dist-tag named after it, such as `alpha`.
 
 To retry a release whose publishing failed, run the `release.yml` workflow by hand from `main`, with the tag of the release.
