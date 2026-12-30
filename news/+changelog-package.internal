@@ -1,0 +1,1 @@
+Removed `changelog_package` from the `aurora` app in `repository.toml`: it keeps no `CHANGELOG.md` of its own, so each release warned that it could not copy one. @ericof
