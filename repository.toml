@@ -33,7 +33,6 @@ changelog_package = "@plone-collective/volto-multiworkflow"
 name = "aurora"
 type = "node-aurora"
 path = "aurora"
-changelog_package = "@plone-collective/aurora-multiworkflow"
 
 # The packages, each in packages/, and the apps that install them
 [[package]]
