@@ -37,6 +37,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 
 
 BACKEND = os.environ.get("BACKEND_URL", "http://localhost:8080/Plone")
@@ -251,16 +252,44 @@ def crop_above_edited(name: str, table: Locator) -> None:
             image.crop((0, 0, image.width, bottom)).save(path, optimize=True)
 
 
-def aurora_cookie(token: str) -> str:
-    """The session cookie of Plone Aurora, as ``@plone/react-router`` signs it.
+def sign_cookie(value: str | dict[str, str]) -> str:
+    """Sign a cookie value as ``@plone/react-router`` does.
+
+    :param value: The value to keep in the cookie.
+    :returns: The signed value.
+    """
+    encoded = base64.b64encode(json.dumps(value).encode()).decode()
+    digest = hmac.new(COOKIE_SECRET.encode(), encoded.encode(), hashlib.sha256)
+    signature = base64.b64encode(digest.digest()).decode().rstrip("=")
+    return urllib.parse.quote(f"{encoded}.{signature}", safe="")
+
+
+def aurora_cookies(token: str, url: str) -> list[dict]:
+    """The cookies of a login in Plone Aurora.
+
+    Each version of Plone Aurora ignores the cookies of the others.
 
     :param token: The JSON Web Token of the user.
-    :returns: The value of the ``auth_seven`` cookie.
+    :param url: The address of the site.
+    :returns: The cookies, for ``add_cookies`` of a browser context.
     """
-    value = base64.b64encode(json.dumps(token).encode()).decode()
-    digest = hmac.new(COOKIE_SECRET.encode(), value.encode(), hashlib.sha256)
-    signature = base64.b64encode(digest.digest()).decode().rstrip("=")
-    return urllib.parse.quote(f"{value}.{signature}", safe="")
+    session = str(uuid.uuid4())
+    values = {
+        "aurora_auth": {"token": token, "session": session},
+        "aurora_auth_session": session,
+        # The only cookie, before Plone Aurora renamed it
+        "auth_seven": token,
+    }
+    return [
+        {
+            "name": name,
+            "value": sign_cookie(value),
+            "url": url,
+            "httpOnly": True,
+            "sameSite": "Lax",
+        }
+        for name, value in values.items()
+    ]
 
 
 def aurora(page: Page) -> None:
@@ -317,9 +346,7 @@ def main() -> None:
         if "aurora" in FRONTENDS:
             context = browser.new_context(viewport=VIEWPORT, base_url=AURORA)
             context.set_default_timeout(TIMEOUT)
-            context.add_cookies([
-                {"name": "auth_seven", "value": aurora_cookie(token), "url": AURORA}
-            ])
+            context.add_cookies(aurora_cookies(token, AURORA))
             aurora(context.new_page())
             context.close()
         browser.close()
